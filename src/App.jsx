@@ -31,10 +31,42 @@ const affirmations = [
   'Rest is not falling behind. It is one kind way of looking after yourself.',
 ];
 const memoryQuiz = [
-  {question:'Which colour was the dress on the day I first saw you?',options:['Blue','Red','Lavender','Gold'],answer:1,correct:'Exactly — that red dress is hard to forget.'},
-  {question:'Where did we share biryani on our first outing?',options:['Red Chillies','A movie theatre','The college canteen','A beach café'],answer:0,correct:'Red Chillies! The biryani and the hand-feeding mission both made the memory.'},
-  {question:'Which film did we watch on October 13?',options:['Jersey','Aravinda Sametha','Ala Vaikunthapurramuloo','Magadheera'],answer:1,correct:'Aravinda Sametha — and your black T-shirt is part of the memory too.'},
-  {question:'What started our first funny hero debate?',options:['A cricket score','Favourite heroes','Who chose the snacks','A movie review'],answer:1,correct:'Favourite heroes! The panda still says we both deserved snacks.'},
+  {question:'How do you feel when you are with me?',options:[
+    {label:'Safe and calm',response:'I’m glad there can be a little calm here. You deserve to feel safe and at ease.'},
+    {label:'Happy and light',response:'That makes my heart smile. I hope we keep making room for easy, happy moments.'},
+    {label:'Still taking things slow',response:'Of course. Your pace matters, and there’s no rush to feel anything differently.'},
+    {label:'Honestly, still getting used to it',response:'Thank you for being honest. There’s no pressure here—just kindness, whenever you want it.'},
+  ]},
+  {question:'What do you do if you get a second chance in life?',options:[
+    {label:'Hold onto what truly matters',response:'That’s a beautiful place to begin. The things that matter deserve gentleness.'},
+    {label:'Leave old guilt behind',response:'You’re allowed to put down what hurts. You deserve room to begin again.'},
+    {label:'Take it one gentle step at a time',response:'One small step is enough. There’s no need to solve the whole road today.'},
+    {label:'Choose peace and happiness',response:'I hope peace and happiness find you in ways that feel real and lasting.'},
+  ]},
+  {question:'What thing makes you feel special in me?',options:[
+    {label:'Never keeping score or giving up',response:'You never have to earn care from me. I’m grateful for the trust you share.'},
+    {label:'Always being there with one text',response:'One text is always enough. I’ll be glad to hear from you, on bright days or heavy ones.'},
+    {label:'Your patience and quiet support',response:'I’m glad you feel that. I want my care to feel steady, kind, and free of pressure.'},
+    {label:'Just having you in my corner',response:'You do have someone in your corner. I’m here as a caring friend, however things unfold.'},
+  ]},
+  {question:'Do you want to go a long weekend trip with me? If yes, then which place?',options:[
+    {label:'Yes — let me pick a place',response:'A little trip daydream! Pick whichever place sounds happiest; there’s no rush to plan.'},
+    {label:'Maybe when the time feels right',response:'That sounds lovely. We can let the idea wait until it feels comfortable for you.'},
+    {label:'Let’s keep dreaming for now',response:'Dreaming counts too. We can leave this as a happy little maybe.'},
+    {label:'Just taking things easy for now',response:'Absolutely. Easy and comfortable is a lovely plan all by itself.'},
+  ]},
+  {question:'What do you think of my love for you?',options:[
+    {label:'Deep, steady, and unconditional',response:'That’s how I hope it feels: steady care, with no scorekeeping and no strings.'},
+    {label:'Hard to believe after eight years',response:'I understand. You don’t have to figure it all out right now; take whatever time feels right.'},
+    {label:'Safe, patient, and real',response:'That means a lot. I’ll keep trying to make my care feel gentle and honest.'},
+    {label:'Still letting it sink in',response:'Take all the time you need. You never owe me an answer or a feeling.'},
+  ]},
+];
+const tripDestinations = [
+  {label:'Goa',response:'Goa sounds like sunshine, sea air, and absolutely no alarm clocks.'},
+  {label:'Kerala',response:'Kerala would be so lovely—green views, quiet backwaters, and a slower pace.'},
+  {label:'Vizag',response:'Vizag! A seaside stroll and a long weekend with room to breathe sounds wonderful.'},
+  {label:'Manali',response:'Manali has cozy mountain-daydream energy. Consider the panda very excited.'},
 ];
 const sealedMemories = [
   {title:'The red dress',note:'August 25 — the first time I saw you in that red dress, and the moment that stayed with me.'},
@@ -57,7 +89,7 @@ export default function App(){
   const [hugOpen,setHugOpen]=useState(false);
   const [openCard,setOpenCard]=useState(null); const [lightsDimmed,setLightsDimmed]=useState(false);
   const [openedGifts,setOpenedGifts]=useState([]); const [openedMemories,setOpenedMemories]=useState([]);
-  const [quizOpen,setQuizOpen]=useState(true); const [quizIndex,setQuizIndex]=useState(0); const [quizFeedback,setQuizFeedback]=useState(null); const [quizLocked,setQuizLocked]=useState(false); const [unlocking,setUnlocking]=useState(false); const quizTimer=useRef(null);
+  const [quizOpen,setQuizOpen]=useState(true); const [quizIndex,setQuizIndex]=useState(0); const [quizFeedback,setQuizFeedback]=useState(null); const [quizLocked,setQuizLocked]=useState(false); const [quizDestinationOpen,setQuizDestinationOpen]=useState(false); const [unlocking,setUnlocking]=useState(false); const quizTimer=useRef(null);
   const [entranceActive,setEntranceActive]=useState(false); const [entrancePhase,setEntrancePhase]=useState('preload');
   const [candlesLit,setCandlesLit]=useState(true); const [wishOpen,setWishOpen]=useState(false); const [celebrating,setCelebrating]=useState(false);
   const [listening,setListening]=useState(false); const [micNote,setMicNote]=useState(''); const micCleanup=useRef(null);
@@ -70,7 +102,8 @@ export default function App(){
   const relightCandles=()=>{setCandlesLit(true);setWishOpen(false);setMicNote('')};
   const beginEntrance=()=>{if(quizTimer.current)window.clearTimeout(quizTimer.current);window.scrollTo(0,0);setQuizOpen(false);setUnlocking(false);setEntrancePhase('preload');setEntranceActive(true)};
   const skipQuiz=()=>beginEntrance();
-  const answerQuiz=(choice)=>{if(quizLocked)return;const current=memoryQuiz[quizIndex];if(choice!==current.answer){setQuizFeedback({kind:'gentle',text:'Not quite — the panda will allow one more guess. ♡'});return}setQuizLocked(true);setQuizFeedback({kind:'correct',text:current.correct});quizTimer.current=window.setTimeout(()=>{if(quizIndex<memoryQuiz.length-1){setQuizIndex(index=>index+1);setQuizLocked(false);setQuizFeedback(null)}else{setQuizOpen(false);setUnlocking(true);quizTimer.current=window.setTimeout(()=>{setUnlocking(false);setEntrancePhase('preload');setEntranceActive(true)},900)}},650)};
+  const answerQuiz=(choice)=>{if(quizLocked)return;const current=memoryQuiz[quizIndex];const selected=current.options[choice];setQuizFeedback({kind:'correct',text:selected.response});if(quizIndex===3&&choice===0){setQuizDestinationOpen(true);return}setQuizLocked(true);quizTimer.current=window.setTimeout(()=>{if(quizIndex<memoryQuiz.length-1){setQuizIndex(index=>index+1);setQuizLocked(false);setQuizFeedback(null);setQuizDestinationOpen(false)}else{setQuizOpen(false);setUnlocking(true);quizTimer.current=window.setTimeout(()=>{setUnlocking(false);setEntrancePhase('preload');setEntranceActive(true)},900)}},650)};
+  const answerDestination=(destination)=>{if(quizLocked)return;setQuizFeedback({kind:'correct',text:destination.response});setQuizLocked(true);quizTimer.current=window.setTimeout(()=>{setQuizIndex(4);setQuizLocked(false);setQuizDestinationOpen(false);setQuizFeedback(null)},750)};
   const replayEntrance=()=>{setEntrancePhase('preload');setEntranceActive(true)};
   const toggleMemory=(index)=>setOpenedMemories(current=>current.includes(index)?current.filter(item=>item!==index):[...current,index]);
   useEffect(()=>()=>{if(quizTimer.current)window.clearTimeout(quizTimer.current)},[]);
@@ -116,7 +149,24 @@ export default function App(){
   const formatTime=(seconds)=>`${Math.floor((seconds||0)/60)}:${String(Math.floor((seconds||0)%60)).padStart(2,'0')}`;
   useEffect(()=>{const targets=document.querySelectorAll('.hero-copy,.hero-art,.section,.traditions-card,.memory-card,.closing-content');if(!('IntersectionObserver'in window)){targets.forEach(el=>el.classList.add('reveal-visible'));return}const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('reveal-visible');observer.unobserve(entry.target)}}),{threshold:.08});targets.forEach(el=>{el.classList.add('reveal-on-scroll');observer.observe(el)});return()=>observer.disconnect()},[]);
   return <>
-    {quizOpen&&<div className="quiz-gate" role="dialog" aria-modal="true" aria-labelledby="quiz-title"><div className="quiz-aurora" aria-hidden="true"/><div className="quiz-card"><span className="quiz-flourish" aria-hidden="true">✦ <i>♡</i> ✦</span><p className="quiz-kicker">A LITTLE MEMORY CHECK-IN</p><h1 id="quiz-title">Unlock Your Birthday Surprise</h1><p className="quiz-intro">Four tiny questions from a few favourite moments. No pressure — the panda believes in you.</p><div className="quiz-progress-label"><span>MEMORY {quizIndex+1} OF {memoryQuiz.length}</span><span>{Math.round(((quizIndex+1)/memoryQuiz.length)*100)}% unlocked</span></div><div className="quiz-progress-track"><i style={{width:`${((quizIndex+1)/memoryQuiz.length)*100}%`}}/></div><div className="quiz-question" key={quizIndex}><h2>{memoryQuiz[quizIndex].question}</h2><div className="quiz-options">{memoryQuiz[quizIndex].options.map((option,index)=><button key={option} disabled={quizLocked} onClick={()=>answerQuiz(index)}>{option}<span aria-hidden="true">↗</span></button>)}</div><p className={`quiz-feedback ${quizFeedback?.kind||''}`} aria-live="polite">{quizFeedback?.text||'Pick the answer that feels right ♡'}</p></div><button className="quiz-skip" onClick={skipQuiz}>Skip to Surprise <ArrowRight size={14}/></button></div></div>}
+    {quizOpen&&<div className="quiz-gate" role="dialog" aria-modal="true" aria-labelledby="quiz-title">
+      <div className="quiz-aurora" aria-hidden="true"/>
+      <div className="quiz-card">
+        <span className="quiz-flourish" aria-hidden="true">✦ <i>♡</i> ✦</span>
+        <p className="quiz-kicker">A LITTLE MEMORY CHECK-IN</p>
+        <h1 id="quiz-title">Unlock Your Birthday Surprise</h1>
+        <p className="quiz-intro">Five gentle questions, and no wrong answers. Just a little space to share what feels right.</p>
+        <div className="quiz-progress-label"><span>QUESTION {quizIndex+1} OF {memoryQuiz.length}</span><span>{Math.round(((quizIndex+1)/memoryQuiz.length)*100)}% complete</span></div>
+        <div className="quiz-progress-track"><i style={{width:`${((quizIndex+1)/memoryQuiz.length)*100}%`}}/></div>
+        <div className="quiz-question" key={quizIndex}>
+          <h2>{memoryQuiz[quizIndex].question}</h2>
+          <div className="quiz-options">{memoryQuiz[quizIndex].options.map((option,index)=><button key={option.label} disabled={quizLocked} onClick={()=>answerQuiz(index)}>{option.label}<span aria-hidden="true">↗</span></button>)}</div>
+          {quizIndex===3&&quizDestinationOpen&&<div className="quiz-destinations" aria-label="Choose a trip destination">{tripDestinations.map((destination,index)=><button key={destination.label} disabled={quizLocked} onClick={()=>answerDestination(destination)}><span className="destination-letter">{String.fromCharCode(97+index)})</span>{destination.label}<span aria-hidden="true">✦</span></button>)}</div>}
+          <p className={`quiz-feedback ${quizFeedback?.kind||''}`} aria-live="polite">{quizFeedback?.text||'Choose the answer that feels right for you ♡'}</p>
+        </div>
+        <button className="quiz-skip" onClick={skipQuiz}>Skip to Surprise <ArrowRight size={14}/></button>
+      </div>
+    </div>}
     {unlocking&&<div className="unlock-overlay" role="status" aria-live="polite"><div className="unlock-sigil">♡</div><p>MEMORIES UNLOCKED</p><h2>Now, your surprise…</h2><span className="unlock-ring"/></div>}
     {entranceActive&&<div className={`entrance-overlay entrance-${entrancePhase}`} role="dialog" aria-label="Birthday celebration entrance"><div className="entrance-particles" aria-hidden="true">{Array.from({length:34},(_,i)=><i key={i} style={{'--particle-x':`${(i*37)%100}%`,'--particle-y':`${(i*53)%100}%`,'--particle-delay':`${(i%9)*-.55}s`,'--particle-size':`${3+(i%4)}px`}}>{i%5===0?'✦':'•'}</i>)}</div><div className="entrance-glow"/><div className="entrance-panda"><EntrancePanda/></div><div className="entrance-title"><span className="mini-overline">A LITTLE SURPRISE FOR YOU</span><h2><span className="entrance-line">{'Happy birthday'.split('').map((letter,index)=><span className="entrance-letter" key={`welcome-${index}`} style={{'--letter-index':index}}>{letter===' '?'\u00a0':letter}</span>)}</span><br/><em className="entrance-line">{'Harshiee'.split('').map((letter,index)=><span className="entrance-letter" key={`name-${index}`} style={{'--letter-index':index+15}}>{letter}</span>)}</em></h2></div><div className="entrance-crackers" aria-hidden="true">{Array.from({length:24},(_,i)=><i key={i} style={{'--burst-x':`${(i-12)*20}px`,'--burst-y':`${(i%7-3)*26}px`,'--burst-delay':`${i%8*.04}s`}}>{i%3===0?'✦':i%3===1?'✿':'•'}</i>)}</div><button className="entrance-skip" onClick={()=>setEntranceActive(false)}>Skip entrance <ArrowRight size={14}/></button></div>}
     <header className="nav"><a className="brand" href="#home"><span className="brand-flower">✿</span> a little lovely place</a><button className="lights-toggle" onClick={()=>setLightsDimmed(!lightsDimmed)} aria-pressed={lightsDimmed} aria-label={lightsDimmed?'Brighten the fairy lights':'Dim the fairy lights'}><Lightbulb size={16}/><span>{lightsDimmed?'Lights dimmed':'Fairy lights'}</span></button><button className="menu-toggle" aria-label="Open navigation" onClick={()=>setMobileMenu(!mobileMenu)}><Menu/></button><nav className={mobileMenu?'nav-links open':'nav-links'}><a onClick={()=>setMobileMenu(false)} href="#gifts">Little gifts</a><a onClick={()=>setMobileMenu(false)} href="#gallery">Photo heart</a><a className="nav-cta" onClick={()=>setMobileMenu(false)} href="#wish">A note from my heart <Heart size={15}/></a></nav></header>
