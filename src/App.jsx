@@ -32,22 +32,22 @@ const affirmations = [
 ];
 const memoryQuiz = [
   {question:'How do you feel when you are with me?',options:[
-    {label:'Safe and calm',response:'I’m glad there can be a little calm here. You deserve to feel safe and at ease.'},
-    {label:'Happy and light',response:'That makes my heart smile. I hope we keep making room for easy, happy moments.'},
-    {label:'Still taking things slow',response:'Of course. Your pace matters, and there’s no rush to feel anything differently.'},
-    {label:'Honestly, still getting used to it',response:'Thank you for being honest. There’s no pressure here—just kindness, whenever you want it.'},
+    {label:'Safe and protected',response:'I’m glad you feel safe. You deserve care that feels kind and steady.'},
+    {label:'Happy',response:'That makes me smile. I hope we keep finding little reasons to laugh.'},
+    {label:'Cant explain in words',response:'That’s completely okay. You never have to find perfect words here.'},
+    {label:'None of the above',custom:true,response:'Thank you for sharing what feels true for you.'},
   ]},
   {question:'What do you do if you get a second chance in life?',options:[
-    {label:'Hold onto what truly matters',response:'That’s a beautiful place to begin. The things that matter deserve gentleness.'},
-    {label:'Leave old guilt behind',response:'You’re allowed to put down what hurts. You deserve room to begin again.'},
-    {label:'Take it one gentle step at a time',response:'One small step is enough. There’s no need to solve the whole road today.'},
-    {label:'Choose peace and happiness',response:'I hope peace and happiness find you in ways that feel real and lasting.'},
+    {label:'Will you continue the relation with me',response:'Thank you for telling me honestly. We can take things gently, one step at a time.'},
+    {label:'Just go back and come',response:'I hear you. There’s room here for your own hopes and choices.'},
+    {label:'I dont accept you love for the first time',response:'Thank you for being open. Your feelings and your pace are yours to decide.'},
+    {label:'None',custom:true,response:'Thank you for sharing your own answer.'},
   ]},
   {question:'What thing makes you feel special in me?',options:[
-    {label:'Never keeping score or giving up',response:'You never have to earn care from me. I’m grateful for the trust you share.'},
-    {label:'Always being there with one text',response:'One text is always enough. I’ll be glad to hear from you, on bright days or heavy ones.'},
-    {label:'Your patience and quiet support',response:'I’m glad you feel that. I want my care to feel steady, kind, and free of pressure.'},
-    {label:'Just having you in my corner',response:'You do have someone in your corner. I’m here as a caring friend, however things unfold.'},
+    {label:'Your Love towards me',response:'I’m glad my care reaches you. I want it to feel gentle and sincere.'},
+    {label:'Caring',response:'I’m happy that caring comes through. You deserve to feel cared for.'},
+    {label:'Supporting me all the time',response:'I’m glad you feel supported. I’ll keep showing up with kindness.'},
+    {label:'None',custom:true,response:'Thank you for sharing your own answer.'},
   ]},
   {question:'Do you want to go a long weekend trip with me? If yes, then which place?',options:[
     {label:'Yes — let me pick a place',response:'A little trip daydream! Pick whichever place sounds happiest; there’s no rush to plan.'},
@@ -56,10 +56,40 @@ const memoryQuiz = [
     {label:'Just taking things easy for now',response:'Absolutely. Easy and comfortable is a lovely plan all by itself.'},
   ]},
   {question:'What do you think of my love for you?',options:[
-    {label:'Deep, steady, and unconditional',response:'That’s how I hope it feels: steady care, with no scorekeeping and no strings.'},
-    {label:'Hard to believe after eight years',response:'I understand. You don’t have to figure it all out right now; take whatever time feels right.'},
-    {label:'Safe, patient, and real',response:'That means a lot. I’ll keep trying to make my care feel gentle and honest.'},
-    {label:'Still letting it sink in',response:'Take all the time you need. You never owe me an answer or a feeling.'},
+    {label:'Genuine',response:'Thank you. I hope it always feels honest, kind, and free of pressure.'},
+    {label:'100%',response:'That means a lot. I’ll keep showing care through patience and respect.'},
+    {label:'Something I cant explain',response:'That’s okay. You don’t have to explain everything for it to matter.'},
+    {label:'None',custom:true,response:'Thank you for sharing your own answer.'},
+  ]},
+  {question:'What were you wearing when I first saw you on August 25?',options:[
+    {label:'Red dress',response:'That red dress is a sweet memory I still carry.'},
+    {label:'Blue dress',response:'A lovely guess—thank you for taking this trip down memory lane.'},
+    {label:'Black t-shirt',response:'The black T-shirt was another special day. Thank you for remembering.'},
+    {label:'None',custom:true,response:'Your version of the memory matters too.'},
+  ]},
+  {question:'What made our September 10 Red Chillies outing so special?',options:[
+    {label:'Biryani & hand-feeding',response:'Yes—the biryani and the hilariously sweet hand-feeding attempt.'},
+    {label:'Just snacks',response:'Snacks are always welcome. That outing had a few more memorable details too.'},
+    {label:'A quick hello',response:'A quick hello can become a lovely memory. I’m glad we shared that day.'},
+    {label:'None',custom:true,response:'I’d love to hear what part stayed with you.'},
+  ]},
+  {question:'Which film did we watch together on October 13 (black t-shirt day)?',options:[
+    {label:'Aravinda Sametha',response:'That’s the one—our first movie outing and your black T-shirt.'},
+    {label:'Salaar',response:'A fun guess. The movie we shared that day was Aravinda Sametha.'},
+    {label:'Rangasthalam',response:'Another good film. Our October 13 movie was Aravinda Sametha.'},
+    {label:'None',custom:true,response:'No worries—some memories are about the feeling more than the title.'},
+  ]},
+  {question:'What happened around September 25 and November 6?',options:[
+    {label:'September 25 chocolate & relationship start + November 6 hero fight',response:'Exactly—a chocolate, a new beginning, and a playful favourite-hero debate.'},
+    {label:'Nothing special',response:'Even small days can hold something lovely when we look back.'},
+    {label:'A long vacation',response:'A fun daydream! Those dates hold a chocolate and a memorable hero debate.'},
+    {label:'None',custom:true,response:'Your memory of those days matters. Thank you for sharing it.'},
+  ]},
+  {question:'Where did we share secret talks and notes?',options:[
+    {label:'During study hours',response:'Yes—quiet talks, passed notes, and studying side by side.'},
+    {label:'At a restaurant',response:'We shared restaurant memories too, and the secret notes were from classroom days.'},
+    {label:'On a train',response:'A sweet thought. The secret talks and notes happened during study hours.'},
+    {label:'None',custom:true,response:'That’s okay. You can share what you remember in your own words.'},
   ]},
 ];
 const tripDestinations = [
@@ -89,7 +119,7 @@ export default function App(){
   const [hugOpen,setHugOpen]=useState(false);
   const [openCard,setOpenCard]=useState(null); const [lightsDimmed,setLightsDimmed]=useState(false);
   const [openedGifts,setOpenedGifts]=useState([]); const [openedMemories,setOpenedMemories]=useState([]);
-  const [quizOpen,setQuizOpen]=useState(true); const [quizIndex,setQuizIndex]=useState(0); const [quizFeedback,setQuizFeedback]=useState(null); const [quizLocked,setQuizLocked]=useState(false); const [quizDestinationOpen,setQuizDestinationOpen]=useState(false); const [unlocking,setUnlocking]=useState(false); const quizTimer=useRef(null);
+  const [quizOpen,setQuizOpen]=useState(true); const [quizIndex,setQuizIndex]=useState(0); const [quizFeedback,setQuizFeedback]=useState(null); const [quizLocked,setQuizLocked]=useState(false); const [quizDestinationOpen,setQuizDestinationOpen]=useState(false); const [quizCustomOpen,setQuizCustomOpen]=useState(false); const [quizDraft,setQuizDraft]=useState(''); const [quizAnswers,setQuizAnswers]=useState({}); const [unlocking,setUnlocking]=useState(false); const quizTimer=useRef(null);
   const [entranceActive,setEntranceActive]=useState(false); const [entrancePhase,setEntrancePhase]=useState('preload');
   const [candlesLit,setCandlesLit]=useState(true); const [wishOpen,setWishOpen]=useState(false); const [celebrating,setCelebrating]=useState(false);
   const [listening,setListening]=useState(false); const [micNote,setMicNote]=useState(''); const micCleanup=useRef(null);
@@ -102,8 +132,10 @@ export default function App(){
   const relightCandles=()=>{setCandlesLit(true);setWishOpen(false);setMicNote('')};
   const beginEntrance=()=>{if(quizTimer.current)window.clearTimeout(quizTimer.current);window.scrollTo(0,0);setQuizOpen(false);setUnlocking(false);setEntrancePhase('preload');setEntranceActive(true)};
   const skipQuiz=()=>beginEntrance();
-  const answerQuiz=(choice)=>{if(quizLocked)return;const current=memoryQuiz[quizIndex];const selected=current.options[choice];setQuizFeedback({kind:'correct',text:selected.response});if(quizIndex===3&&choice===0){setQuizDestinationOpen(true);return}setQuizLocked(true);quizTimer.current=window.setTimeout(()=>{if(quizIndex<memoryQuiz.length-1){setQuizIndex(index=>index+1);setQuizLocked(false);setQuizFeedback(null);setQuizDestinationOpen(false)}else{setQuizOpen(false);setUnlocking(true);quizTimer.current=window.setTimeout(()=>{setUnlocking(false);setEntrancePhase('preload');setEntranceActive(true)},900)}},650)};
-  const answerDestination=(destination)=>{if(quizLocked)return;setQuizFeedback({kind:'correct',text:destination.response});setQuizLocked(true);quizTimer.current=window.setTimeout(()=>{setQuizIndex(4);setQuizLocked(false);setQuizDestinationOpen(false);setQuizFeedback(null)},750)};
+  const advanceQuiz=(delay=650)=>{setQuizLocked(true);quizTimer.current=window.setTimeout(()=>{if(quizIndex<memoryQuiz.length-1){setQuizIndex(index=>index+1);setQuizLocked(false);setQuizFeedback(null);setQuizDestinationOpen(false);setQuizCustomOpen(false);setQuizDraft('')}else{setQuizOpen(false);setUnlocking(true);quizTimer.current=window.setTimeout(()=>{setUnlocking(false);setEntrancePhase('preload');setEntranceActive(true)},900)}},delay)};
+  const answerQuiz=(choice)=>{if(quizLocked)return;const current=memoryQuiz[quizIndex];const selected=current.options[choice];setQuizAnswers(answers=>({...answers,[quizIndex]:{question:current.question,choice:selected.label,customText:''}}));setQuizFeedback({kind:'correct',text:selected.response});if(quizIndex===3&&choice===0){setQuizDestinationOpen(true);return}if(selected.custom){setQuizCustomOpen(true);setQuizDraft('');return}setQuizCustomOpen(false);advanceQuiz()};
+  const submitCustomAnswer=()=>{if(quizLocked)return;const current=memoryQuiz[quizIndex];const selected=current.options.find(option=>option.custom);const customText=quizDraft.trim();setQuizAnswers(answers=>({...answers,[quizIndex]:{question:current.question,choice:selected?.label||'None',customText}}));setQuizFeedback({kind:'correct',text:customText?'Thank you for sharing your own words. ♡':'That’s okay—you can leave it blank and keep going. ♡'});advanceQuiz(550)};
+  const answerDestination=(destination)=>{if(quizLocked)return;const current=memoryQuiz[quizIndex];setQuizAnswers(answers=>({...answers,[quizIndex]:{question:current.question,choice:'Yes — let me pick a place',destination:destination.label,customText:''}}));setQuizFeedback({kind:'correct',text:destination.response});setQuizCustomOpen(false);advanceQuiz(750)};
   const replayEntrance=()=>{setEntrancePhase('preload');setEntranceActive(true)};
   const toggleMemory=(index)=>setOpenedMemories(current=>current.includes(index)?current.filter(item=>item!==index):[...current,index]);
   useEffect(()=>()=>{if(quizTimer.current)window.clearTimeout(quizTimer.current)},[]);
@@ -155,13 +187,14 @@ export default function App(){
         <span className="quiz-flourish" aria-hidden="true">✦ <i>♡</i> ✦</span>
         <p className="quiz-kicker">A LITTLE MEMORY CHECK-IN</p>
         <h1 id="quiz-title">Unlock Your Birthday Surprise</h1>
-        <p className="quiz-intro">Five gentle questions, and no wrong answers. Just a little space to share what feels right.</p>
+        <p className="quiz-intro">A few personal questions and shared memories. No right answers—just a little space to share what feels right.</p>
         <div className="quiz-progress-label"><span>QUESTION {quizIndex+1} OF {memoryQuiz.length}</span><span>{Math.round(((quizIndex+1)/memoryQuiz.length)*100)}% complete</span></div>
         <div className="quiz-progress-track"><i style={{width:`${((quizIndex+1)/memoryQuiz.length)*100}%`}}/></div>
         <div className="quiz-question" key={quizIndex}>
           <h2>{memoryQuiz[quizIndex].question}</h2>
           <div className="quiz-options">{memoryQuiz[quizIndex].options.map((option,index)=><button key={option.label} disabled={quizLocked} onClick={()=>answerQuiz(index)}>{option.label}<span aria-hidden="true">↗</span></button>)}</div>
           {quizIndex===3&&quizDestinationOpen&&<div className="quiz-destinations" aria-label="Choose a trip destination">{tripDestinations.map((destination,index)=><button key={destination.label} disabled={quizLocked} onClick={()=>answerDestination(destination)}><span className="destination-letter">{String.fromCharCode(97+index)})</span>{destination.label}<span aria-hidden="true">✦</span></button>)}</div>}
+          {quizCustomOpen&&<div className="quiz-custom-answer"><label htmlFor="quiz-custom-input">Your answer <span>(optional)</span></label><div className="quiz-custom-row"><input id="quiz-custom-input" type="text" maxLength={240} disabled={quizLocked} value={quizDraft} onChange={event=>{const value=event.target.value;setQuizDraft(value);setQuizAnswers(answers=>({...answers,[quizIndex]:{...answers[quizIndex],customText:value}}))}} onKeyDown={event=>{if(event.key==='Enter')submitCustomAnswer()}} placeholder="Write anything you’d like…"/><button type="button" disabled={quizLocked} onClick={submitCustomAnswer}>Continue <ArrowRight size={14}/></button></div><p>You can leave this blank and continue whenever you’re ready.</p></div>}
           <p className={`quiz-feedback ${quizFeedback?.kind||''}`} aria-live="polite">{quizFeedback?.text||'Choose the answer that feels right for you ♡'}</p>
         </div>
         <button className="quiz-skip" onClick={skipQuiz}>Skip to Surprise <ArrowRight size={14}/></button>
