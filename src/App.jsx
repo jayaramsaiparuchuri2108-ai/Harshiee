@@ -3,6 +3,7 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Volume2, VolumeX } from 'lucide-react';
 import ParticleBackdrop from './components/ui/ParticleBackdrop.jsx';
 import ProgressStepper from './components/ui/ProgressStepper.jsx';
+import PageIllustration from './components/ui/PageIllustration.jsx';
 import OpeningScreen from './components/screens/OpeningScreen.jsx';
 import QuizScreen from './components/screens/QuizScreen.jsx';
 import GalleryScreen from './components/screens/GalleryScreen.jsx';
@@ -101,6 +102,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <PageIllustration id={screens[index].id} />
       <ParticleBackdrop />
       <div className="vignette" />
       <div className="film-grain" aria-hidden="true" />

@@ -167,3 +167,13 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Fade the page illustration into the background */
+:root {
+  --illustration-mask: linear-gradient(180deg, rgb(0 0 0 / 0.9) 0%, rgb(0 0 0 / 0.75) 55%, transparent 100%);
+}
+@media (min-width: 768px) {
+  :root {
+    --illustration-mask: radial-gradient(ellipse 85% 75% at 65% 42%, #000 35%, rgb(0 0 0 / 0.55) 62%, transparent 85%);
+  }
+}
