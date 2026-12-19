@@ -1,31 +1,54 @@
-# Harshiee Birthday Sanctuary
+# Harshiee — Birthday Surprise (December 22, 2026)
 
-A responsive Vite + React birthday page for Harshitha, with an animated panda entrance, keepsake gifts, a heart-shaped photo gallery, a shared-memory timeline, and a gentle encouragement note.
+A cinematic, screen-by-screen birthday experience built with React, Vite, Tailwind CSS v4, Framer Motion, lucide-react and canvas-confetti.
 
-## Run locally
+## Run
 
 ```sh
 npm install
-npm run dev
+npm run dev            # local development
+npm run build          # production build → dist/
+npm run check:assets   # verifies every referenced asset exists
 ```
 
-## Production build
+Vercel: import the repo, preset **Vite**, build `npm run build`, output `dist` (also set in `vercel.json`).
 
-```sh
-npm run build
-npm run preview
+## Screens
+
+| # | Screen | Component |
+|---|--------|-----------|
+| 1 | Opening: ASCII portrait → photo bloom → panda banner | `src/components/screens/OpeningScreen.jsx` |
+| 2 | Memory quiz vault (unlocks the rest) | `QuizScreen.jsx` |
+| 3 | 15-photo heart gallery + Polaroid lightbox | `GalleryScreen.jsx` |
+| 4 | Voice-note player with English + Telugu synced captions | `VoiceNoteScreen.jsx` |
+| 5 | Six-moment memory timeline | `TimelineScreen.jsx` |
+| 6 | 3D gift unboxing room | `GiftsScreen.jsx` |
+| 7 | Folded closing letter | `LetterScreen.jsx` |
+
+## Editing the words
+
+Everything she reads is in `src/data/`:
+
+- `site.js`: name, banner text, closing badge, progress labels
+- `quiz.js`: questions, options, correct answers, hints
+- `photos.js`: gallery captions and dates
+- `voiceNote.js`: voice-note file path, captions and timestamps
+- `timeline.js`: the six moments and their photos
+- `gifts.js`: gift titles and descriptions (two more are commented out, ready to re-enable)
+- `letter.js`: the closing letter
+
+## Adding the voice note
+
+Save the recording as `public/assets/audio/birthday-wish.mp3`, then set the real words and start times (in seconds) in `src/data/voiceNote.js`. Until the file exists, the player runs a silent caption preview. Set `previewWhenMissing: false` to turn the preview off.
+
+## Assets
+
+```
+public/assets/
+├── photos/            memory-01 … memory-15 (used by the app)
+│   └── originals/     the same 15 photos under their original filenames (byte-identical, kept as archive)
+├── audio/             Henry Moodie - pick up the phone (official video).mp3 (background music)
+└── media/             panda-realistic.jpg, panda-hug.jpg, PANDA-CREDITS.md
 ```
 
-Vercel can deploy this project with its Vite preset, build command `npm run build`, and output directory `dist`.
-
-## Audio
-
-The background player uses only `public/audio/Henry Moodie - pick up the phone (official video).mp3`. It autoplays and loops when the browser permits, with mute/unmute and tap-to-retry behavior. The path is URL-encoded in the app for spaces and parentheses.
-
-The separate personal voice player uses `public/audio/birthday-wish.mp3` when present. Add that file to enable it; the app shows a friendly note when it is missing. No other audio files are discovered as background tracks.
-
-## Panda photos and voice captions
-
-Panda photographs and license information are in `public/images/PANDA-CREDITS.md`. The accessible hug modal uses the paired-panda photo.
-
-The voice player expects `public/audio/birthday-wish.mp3`. In `src/App.jsx`, replace `voiceFallbackTranscript` with the actual bilingual recording transcript. For precise sync, fill `voiceCaptionSegments` with `{ start, end, text }` entries in seconds; until then, captions distribute over the audio duration.
+The panda photos come from Wikimedia Commons (CC BY 2.0 / CC BY-SA 4.0). See `public/assets/media/PANDA-CREDITS.md`.
