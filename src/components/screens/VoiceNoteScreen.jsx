@@ -41,7 +41,7 @@ export default function VoiceNoteScreen({ onDuckMusic }) {
         </h1>
       </motion.div>
 
-      <div className="flex w-full max-w-5xl flex-col items-center gap-6 lg:flex-row lg:items-stretch lg:justify-center lg:gap-10">
+      <div className="flex w-full max-w-5xl flex-col items-center gap-6 lg:flex-row lg:items-center lg:justify-center lg:gap-10">
         <motion.div initial={{ opacity: 0, y: 30, rotate: -2 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ delay: 0.3, type: 'spring', stiffness: 120, damping: 16 }} className="flex w-full justify-center lg:w-auto">
           <VoicePlayerMockup player={player} title={voiceNote.title} subtitle={voiceNote.subtitle} cover={COVER} previewNote={missingNote} />
         </motion.div>
@@ -59,7 +59,7 @@ export default function VoiceNoteScreen({ onDuckMusic }) {
           </div>
           <div
             ref={listRef}
-            className="scroll-area relative h-[17rem] px-5 py-[6.5rem] lg:h-[calc(100%-3.2rem)] lg:min-h-[22rem]"
+            className="scroll-area relative h-[17rem] px-5 py-[6.5rem] lg:h-[27rem]"
             style={{ maskImage: 'linear-gradient(transparent, #000 28%, #000 72%, transparent)', WebkitMaskImage: 'linear-gradient(transparent, #000 28%, #000 72%, transparent)' }}
           >
             {captions.map((line, i) => {
