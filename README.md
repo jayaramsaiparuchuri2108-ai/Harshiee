@@ -46,9 +46,21 @@ Save the recording as `public/assets/audio/birthday-wish.mp3`, then set the real
 ```
 public/assets/
 ├── photos/            memory-01 … memory-15 (used by the app)
-│   └── originals/     the same 15 photos under their original filenames (byte-identical, kept as archive)
+│   └── originals/     every photo under its original filename, unchanged (the 15 gallery photos + 10 added later)
 ├── audio/             Henry Moodie - pick up the phone (official video).mp3 (background music)
-└── media/             panda-realistic.jpg, panda-hug.jpg, PANDA-CREDITS.md
+├── media/             panda-realistic.jpg, panda-hug.jpg, PANDA-CREDITS.md
+└── illustrations/     painted page backgrounds, one per page
 ```
 
 The panda photos come from Wikimedia Commons (CC BY 2.0 / CC BY-SA 4.0). See `public/assets/media/PANDA-CREDITS.md`.
+
+## Page background illustrations
+
+Every page has a soft painted illustration of her behind it (`src/components/ui/PageIllustration.jsx`). The pictures live in `public/assets/illustrations/` and are chosen per page in `src/data/illustrations.js`. They were made from photos in `public/assets/photos/originals/` with:
+
+```sh
+pip install opencv-python-headless
+python3 scripts/make-illustrations.py
+```
+
+To use a different photo for a page, change its filename in the `PAGES` list in that script and run it again.
