@@ -18,7 +18,7 @@ function useBoxSize() {
   return size;
 }
 
-export default function GiftsScreen() {
+export default function GiftsScreen({ onFinished }) {
   const [opened, setOpened] = useState([]);
   const [popping, setPopping] = useState(null);
   const [showing, setShowing] = useState(null);
@@ -41,6 +41,7 @@ export default function GiftsScreen() {
 
   const close = () => {
     setShowing(null);
+    if (opened.length === gifts.length) onFinished?.();
     if (opened.length === gifts.length && !celebratedRef.current) {
       celebratedRef.current = true;
       setTimeout(celebrate, 300);

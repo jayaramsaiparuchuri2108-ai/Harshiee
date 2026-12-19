@@ -4,7 +4,7 @@ import { ChevronDown, Heart } from 'lucide-react';
 import MemoryPostcard from '../ui/MemoryPostcard.jsx';
 import { timeline } from '../../data/timeline.js';
 
-export default function TimelineScreen() {
+export default function TimelineScreen({ onFinished }) {
   const containerRef = useRef(null);
   const trackRef = useRef(null);
   const { scrollYProgress } = useScroll({ container: containerRef, target: trackRef, offset: ['start 70%', 'end 60%'] });
@@ -62,7 +62,8 @@ export default function TimelineScreen() {
           className="relative mt-14 text-center font-hand text-3xl text-champagne"
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
-          viewport={{ root: containerRef, once: true }}
+          viewport={{ root: containerRef, once: true, amount: 'all' }}
+          onViewportEnter={() => onFinished?.()}
         >
           …and so many chapters still to write ♡
         </motion.p>

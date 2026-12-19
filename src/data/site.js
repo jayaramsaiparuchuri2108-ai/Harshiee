@@ -10,12 +10,14 @@ export const site = {
 };
 
 // Labels for the floating progress indicator (one per screen, in order).
+// `gate` is shown above the Next button until that screen is finished.
+// Screens without a gate (the photo gallery) can be left at any time.
 export const screens = [
   { id: 'opening', label: 'Opening' },
-  { id: 'quiz', label: 'The Gate' },
+  { id: 'quiz', label: 'The Gate', gate: 'Answer every memory to unlock the next page ♡' },
   { id: 'gallery', label: 'Photo Heart' },
-  { id: 'voice', label: 'Voice Note' },
-  { id: 'timeline', label: 'Our Story' },
-  { id: 'gifts', label: 'Gifts' },
+  { id: 'voice', label: 'Voice Note', gate: 'Listen to the whole voice note to continue ♡' },
+  { id: 'timeline', label: 'Our Story', gate: 'Scroll through every chapter to continue ♡' },
+  { id: 'gifts', label: 'Gifts', gate: 'Unwrap every gift to continue ♡' },
   { id: 'letter', label: 'Letter' },
 ];
