@@ -17,6 +17,7 @@ for (const file of files) {
   for (const m of text.matchAll(/asset\(\s*['`]([^'`$]+)['`]\s*\)/g)) refs.add(m[1]);
   for (const m of text.matchAll(/['"`]\/assets\/([^'"`$]+)['"`]/g)) refs.add(decodeURIComponent(m[1]));
   for (const m of text.matchAll(/file:\s*'([^']+\.(?:jpe?g|png|webp))'/g)) refs.add(`photos/${m[1]}`);
+  for (const m of text.matchAll(/photo\(\s*'([^']+)'\s*\)/g)) refs.add(`photos/originals/${m[1]}`);
 }
 
 let broken = 0;
