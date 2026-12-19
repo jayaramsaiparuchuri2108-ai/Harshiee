@@ -12,18 +12,27 @@ export default function LetterScreen({ onRestart, onJump }) {
   const [unfolded, setUnfolded] = useState(false);
 
   // Work out when each word starts so paragraphs flow one after another.
-  const { blocks, total } = useMemo(() => {
+  const { blocks, correction, total } = useMemo(() => {
     let t = 0.2;
+    const fix = letter.correction;
     const all = [letter.greeting, ...letter.paragraphs, letter.signOff, letter.signature];
-    const out = all.map((text) => {
+    let corr = null;
+    const out = all.map((text, index) => {
       const words = text.split(' ').map((word, i) => ({ word, delay: t + i * WORD_GAP }));
-      t += words.length * WORD_GAP + PARAGRAPH_PAUSE;
+      t += words.length * WORD_GAP;
+      // Sign-off: write the struck phrase, then circle → strike → handwrite the replacement.
+      if (fix && index === all.length - 2) {
+        const appear = t + 0.1;
+        corr = { ...fix, appear, circle: appear + 0.9, strike: appear + 1.9, write: appear + 2.5 };
+        t = corr.write + 1.4;
+      }
+      t += PARAGRAPH_PAUSE;
       return words;
     });
-    return { blocks: out, total: t };
+    return { blocks: out, correction: corr, total: t };
   }, []);
 
-  const renderBlock = (words, className, key) => (
+  const renderBlock = (words, className, key, extra = null) => (
     <p key={key} className={className}>
       {words.map(({ word, delay }, i) => (
         <motion.span
@@ -36,7 +45,42 @@ export default function LetterScreen({ onRestart, onJump }) {
           {word}{' '}
         </motion.span>
       ))}
+      {extra}
     </p>
+  );
+
+  // "my love." gets circled, crossed out, and "Harshiee." is written above it.
+  const ink = { stroke: '#e8869b', strokeWidth: 2.2, fill: 'none', strokeLinecap: 'round', vectorEffect: 'non-scaling-stroke' };
+  const draw = (delay, duration) => ({
+    initial: { pathLength: 0, opacity: 0 },
+    animate: unfolded ? { pathLength: 1, opacity: 1 } : {},
+    transition: { pathLength: { delay, duration, ease: 'easeInOut' }, opacity: { delay, duration: 0.01 } },
+  });
+  const correctionMark = correction && (
+    <span className="relative inline-block whitespace-pre">
+      <motion.span
+        className="inline-block"
+        initial={{ opacity: 0, y: 6, filter: 'blur(4px)' }}
+        animate={unfolded ? { opacity: [0, 1, 1, 0.55], y: 0, filter: 'blur(0px)' } : {}}
+        transition={{ delay: correction.appear, duration: correction.write - correction.appear, times: [0, 0.2, 0.75, 1] }}
+      >
+        {correction.struck}
+      </motion.span>
+      <svg className="pointer-events-none absolute -inset-x-[14%] -inset-y-[30%] h-[160%] w-[128%] overflow-visible" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+        <motion.path d="M70 6 C40 1 6 6 4 20 C2 34 40 39 70 36 C92 33 99 22 95 13 C91 5 74 3 56 5" style={ink} {...draw(correction.circle, 0.9)} />
+        <motion.path d="M6 24 C30 20 62 19 96 14" style={ink} {...draw(correction.strike, 0.45)} />
+      </svg>
+      <motion.span
+        className="absolute right-0 bottom-[112%] origin-bottom-right -rotate-6 font-hand text-[1.9rem] whitespace-nowrap not-italic text-rose sm:text-[2.2rem]"
+        initial={{ clipPath: 'inset(0 100% 0 0)', opacity: 0 }}
+        animate={unfolded ? { clipPath: 'inset(0 0% 0 0)', opacity: 1 } : {}}
+        transition={{ delay: correction.write, duration: 1.1, ease: 'easeOut', opacity: { delay: correction.write, duration: 0.01 } }}
+        style={{ textShadow: '0 0 14px rgba(246,184,196,.45)' }}
+      >
+        {correction.replacement}
+      </motion.span>
+      <span className="sr-only"> (crossed out, replaced with {correction.replacement})</span>
+    </span>
   );
 
   const last = blocks.length - 1;
@@ -48,8 +92,8 @@ export default function LetterScreen({ onRestart, onJump }) {
         <div className="mt-4 space-y-4 font-display text-[1.15rem] leading-relaxed text-ivory/85 sm:text-[1.3rem]">
           {blocks.slice(1, last - 1).map((words, i) => renderBlock(words, '', `p${i}`))}
         </div>
-        <div className="mt-7 text-right">
-          {renderBlock(blocks[last - 1], 'font-display text-xl italic text-champagne sm:text-2xl', 'signoff')}
+        <div className={`text-right ${correction ? 'mt-16' : 'mt-7'}`}>
+          {renderBlock(blocks[last - 1], 'font-display text-xl italic text-champagne sm:text-2xl', 'signoff', correctionMark)}
           {renderBlock(blocks[last], 'mt-1 font-hand text-3xl text-rose', 'sig')}
         </div>
       </FoldedLetter>
