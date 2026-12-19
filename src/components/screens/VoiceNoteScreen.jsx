@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import VoicePlayerMockup, { formatTime, useVoicePlayer } from '../ui/VoicePlayerMockup.jsx';
 import { voiceNote } from '../../data/voiceNote.js';
@@ -6,7 +6,7 @@ import { asset } from '../../data/assets.js';
 
 const COVER = asset('photos/memory-11.jpeg');
 
-export default function VoiceNoteScreen({ onDuckMusic }) {
+export default function VoiceNoteScreen({ onDuckMusic, finished, onFinished }) {
   const player = useVoicePlayer({
     src: voiceNote.file,
     previewWhenMissing: voiceNote.previewWhenMissing,
@@ -14,6 +14,18 @@ export default function VoiceNoteScreen({ onDuckMusic }) {
     onPlayingChange: onDuckMusic,
   });
   const { captions } = voiceNote;
+
+  // Until she has listened to the end, she can rewind but not skip ahead of
+  // the furthest point she has heard.
+  const [heard, setHeard] = useState(0);
+  useEffect(() => {
+    if (player.time > heard && player.time - heard < 2) setHeard(player.time);
+  }, [player.time, heard]);
+  useEffect(() => {
+    if (player.duration > 0 && player.time >= player.duration - 0.6) onFinished?.();
+  }, [player.time, player.duration, onFinished]);
+  const seek = (t) => player.seek(finished ? t : Math.min(t, heard));
+  const playerWithLimit = { ...player, seek };
   const listRef = useRef(null);
   const lineRefs = useRef([]);
 
@@ -43,7 +55,7 @@ export default function VoiceNoteScreen({ onDuckMusic }) {
 
       <div className="flex w-full max-w-5xl flex-col items-center gap-6 lg:flex-row lg:items-center lg:justify-center lg:gap-10">
         <motion.div initial={{ opacity: 0, y: 30, rotate: -2 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ delay: 0.3, type: 'spring', stiffness: 120, damping: 16 }} className="flex w-full justify-center lg:w-auto">
-          <VoicePlayerMockup player={player} title={voiceNote.title} subtitle={voiceNote.subtitle} cover={COVER} previewNote={missingNote} />
+          <VoicePlayerMockup player={playerWithLimit} title={voiceNote.title} subtitle={voiceNote.subtitle} cover={COVER} previewNote={missingNote} />
         </motion.div>
 
         {/* Lyric-style synced captions */}
@@ -70,7 +82,7 @@ export default function VoiceNoteScreen({ onDuckMusic }) {
                   type="button"
                   key={`${line.start}-${i}`}
                   ref={(el) => (lineRefs.current[i] = el)}
-                  onClick={() => player.seek(line.start)}
+                  onClick={() => seek(line.start)}
                   animate={{ opacity: isActive ? 1 : isPast ? 0.45 : 0.3, scale: isActive ? 1.04 : 1, x: isActive ? 6 : 0 }}
                   transition={{ type: 'spring', stiffness: 200, damping: 22 }}
                   className={`block w-full origin-left py-2 text-left leading-snug ${line.lang === 'te' ? 'telugu text-lg sm:text-xl' : 'font-display text-xl sm:text-2xl'}`}

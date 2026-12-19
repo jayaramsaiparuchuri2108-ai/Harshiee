@@ -27,12 +27,22 @@ export default function App() {
   const [[index, direction], setPage] = useState([0, 1]);
   const [started, setStarted] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
+  const [finished, setFinished] = useState({}); // screen id → true once fully seen
   const [musicOn, setMusicOn] = useState(true);
   const [ducked, setDucked] = useState(false);
   const musicRef = useRef(null);
 
-  // The furthest screen she may visit: the quiz gate blocks everything after it.
-  const maxReachable = !started ? 0 : unlocked ? SCREENS.length - 1 : QUIZ;
+  // A screen is done once she has seen all of it. Screens without a `gate`
+  // (the photo gallery) never hold her back. She can only move past the
+  // first screen that isn't done yet.
+  const isDone = (i) => {
+    const { id, gate } = screens[i];
+    if (id === 'opening') return started;
+    if (id === 'quiz') return unlocked;
+    return !gate || Boolean(finished[id]);
+  };
+  let maxReachable = 0;
+  while (maxReachable < SCREENS.length - 1 && isDone(maxReachable)) maxReachable += 1;
 
   const goTo = useCallback(
     (target) => {
@@ -68,6 +78,7 @@ export default function App() {
   }, []);
 
   const unlock = useCallback(() => setUnlocked(true), []);
+  const markFinished = useCallback((id) => setFinished((f) => (f[id] ? f : { ...f, [id]: true })), []);
 
   const restart = useCallback(() => setPage(([current]) => [0, current > 0 ? -1 : 1]), []);
 
@@ -86,6 +97,7 @@ export default function App() {
   const Screen = SCREENS[index];
   const showChrome = started && index > 0;
   const nextBlocked = index >= maxReachable;
+  const gateHint = nextBlocked && index < SCREENS.length - 1 ? screens[index].gate : null;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -114,6 +126,8 @@ export default function App() {
               onJump={goTo}
               onRestart={restart}
               onDuckMusic={setDucked}
+              finished={Boolean(finished[screens[index].id])}
+              onFinished={() => markFinished(screens[index].id)}
             />
           </motion.section>
         </AnimatePresence>
@@ -167,11 +181,28 @@ export default function App() {
               onClick={() => goTo(index + 1)}
               disabled={nextBlocked}
               className="glass pointer-events-auto grid h-10 w-10 place-items-center rounded-full text-ivory/80 hover:text-white disabled:opacity-30"
-              aria-label={index === QUIZ && !unlocked ? 'Next (unlock the vault first)' : 'Next screen'}
+              aria-label={gateHint ? `Next (locked: ${gateHint})` : 'Next screen'}
             >
               <ChevronRight size={18} />
             </motion.button>
           </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* What still needs to be seen before Next unlocks */}
+      <AnimatePresence>
+        {showChrome && gateHint && (
+          <motion.p
+            key={gateHint}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ delay: 0.8 }}
+            role="status"
+            className="glass pointer-events-none fixed bottom-[calc(max(0.9rem,env(safe-area-inset-bottom))+3.1rem)] left-1/2 z-40 -translate-x-1/2 rounded-full px-4 py-1.5 text-center text-[0.72rem] whitespace-nowrap text-champagne/90"
+          >
+            {gateHint}
+          </motion.p>
         )}
       </AnimatePresence>
     </MotionConfig>

@@ -154,7 +154,7 @@ export default function QuizScreen({ unlocked, onUnlock, onNext }) {
                       >
                         <Lightbulb size={18} className="mt-0.5 shrink-0 text-champagne" />
                         <span>
-                          <span className="font-medium text-rose">Almost, my love — </span>
+                          <span className="font-medium text-rose">Almost, Harshiee — </span>
                           {q.hint}
                         </span>
                       </motion.div>
