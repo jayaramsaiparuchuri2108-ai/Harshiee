@@ -1,13 +1,13 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { illustrations } from '../../data/illustrations.js';
+import { backgrounds } from '../../data/backgrounds.js';
 
 /**
- * A soft, painted illustration of her behind each page. Cross-fades between
- * pages and drifts slowly. On wide screens it sits to the right; on phones it
- * fills the screen more faintly so text stays readable.
+ * A photo of her behind each page. Cross-fades between pages and drifts
+ * slowly. On wide screens it sits to the right; on phones it fills the screen
+ * more faintly so text stays readable.
  */
-export default function PageIllustration({ id }) {
-  const art = illustrations[id];
+export default function PageBackground({ id }) {
+  const art = backgrounds[id];
   return (
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
       <AnimatePresence initial={false}>
@@ -20,15 +20,15 @@ export default function PageIllustration({ id }) {
             exit={{ opacity: 0, scale: 1.03, filter: 'blur(10px)' }}
             transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
             style={{
-              maskImage: 'var(--illustration-mask)',
-              WebkitMaskImage: 'var(--illustration-mask)',
+              maskImage: 'var(--background-mask)',
+              WebkitMaskImage: 'var(--background-mask)',
             }}
           >
             <motion.img
               src={art.src}
               alt=""
               className="h-full w-full object-cover opacity-[0.34] md:opacity-[0.42]"
-              style={{ objectPosition: art.focus, filter: 'saturate(1.05) contrast(1.05)' }}
+              style={{ objectPosition: art.focus }}
               animate={{ scale: [1, 1.06, 1], x: [0, -12, 0] }}
               transition={{ duration: 28, ease: 'easeInOut', repeat: Infinity }}
             />
