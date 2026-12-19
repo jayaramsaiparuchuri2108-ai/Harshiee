@@ -1,256 +1,179 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowRight, Heart, Sparkles, X, ChevronLeft, ChevronRight, Menu, Music2, Play, Pause, Volume2, VolumeX, Mic, RefreshCw, Lightbulb } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { ChevronLeft, ChevronRight, Volume2, VolumeX } from 'lucide-react';
+import ParticleBackdrop from './components/ui/ParticleBackdrop.jsx';
+import ProgressStepper from './components/ui/ProgressStepper.jsx';
+import OpeningScreen from './components/screens/OpeningScreen.jsx';
+import QuizScreen from './components/screens/QuizScreen.jsx';
+import GalleryScreen from './components/screens/GalleryScreen.jsx';
+import VoiceNoteScreen from './components/screens/VoiceNoteScreen.jsx';
+import TimelineScreen from './components/screens/TimelineScreen.jsx';
+import GiftsScreen from './components/screens/GiftsScreen.jsx';
+import LetterScreen from './components/screens/LetterScreen.jsx';
+import { screens } from './data/site.js';
+import { BACKGROUND_MUSIC } from './data/assets.js';
 
-const birthdayWishUrl = JSON.parse(__BIRTHDAY_WISH__);
-const backgroundMusicUrl = '/audio/Henry%20Moodie%20-%20pick%20up%20the%20phone%20%28official%20video%29.mp3';
+const SCREENS = [OpeningScreen, QuizScreen, GalleryScreen, VoiceNoteScreen, TimelineScreen, GiftsScreen, LetterScreen];
+const QUIZ = 1;
+const MUSIC_VOLUME = 0.4;
 
-const photos = [
-  {src:'/images/memory-01.jpg',alt:'Harshitha in a bright pink and purple festive outfit, framed by flowers',label:'A little festival of flowers',note:'Some days deserve their own flower wall.'},
-  {src:'/images/memory-02.jpg',alt:'A joyful memory from Harshitha’s photo collection',label:'A moment to keep',note:'A lovely little reminder of all the light you bring.'},
-  {src:'/images/memory-03.jpg',alt:'Harshitha with a warm, happy smile',label:'That sunshine smile',note:'The kind of smile that makes a room feel softer.'},
-  {src:'/images/memory-04.jpg',alt:'A favorite moment from the memories gallery',label:'Little things, big joy',note:'Here’s to the easy laughter and the stories that stay.'},
-  {src:'/images/memory-05.jpg',alt:'A bright and beautiful memory',label:'Simply lovely',note:'A little snapshot of your unmistakable sparkle.'},
-  {src:'/images/memory-06.jpg',alt:'A cherished moment from the photo collection',label:'A favorite frame',note:'Some memories feel like a warm hug.'},
-  {src:'/images/memory-07.jpg',alt:'A cheerful moment saved in the gallery',label:'Saved with a smile',note:'For the days when a familiar happy moment helps.'},
-  {src:'/images/memory-08.jpg',alt:'A sweet memory from Harshitha’s photos',label:'A soft little pause',note:'A breath, a smile, and a moment just for you.'},
-  {src:'/images/memory-09.jpeg',alt:'A bright memory from the collection',label:'Your kind of magic',note:'The warmth you carry is all your own.'},
-  {src:'/images/memory-10.jpeg',alt:'A favorite photo memory',label:'A day to remember',note:'Keeping the good bits close, one picture at a time.'},
-  {src:'/images/memory-11.jpeg',alt:'A happy photo memory',label:'A little more sunshine',note:'Lovely looks good on you, Harshiee.'},
-  {src:'/images/memory-12.jpeg',alt:'A moment worth smiling about',label:'Just because',note:'A reminder that you deserve good, gentle days.'},
-  {src:'/images/memory-13.jpeg',alt:'A treasured memory in the gallery',label:'Memory lane',note:'Grateful for the moments that make us smile.'},
-  {src:'/images/memory-14.jpeg',alt:'A joyful moment from the collection',label:'Golden-hour feeling',note:'May more days feel this bright and easy.'},
-  {src:'/images/memory-15.jpeg',alt:'A warm memory to revisit',label:'A keepsake moment',note:'A tiny pocket of joy, saved just for you.'},
-];
-const affirmations = [
-  'You are allowed to take today one gentle step at a time.',
-  'Your softness is a strength. Your pace is allowed to be your own.',
-  'You have made it through hard days before. You do not have to solve everything tonight.',
-  'Your smile is lovely, but you never have to perform happiness here.',
-  'Even on a quiet day, you are deeply worthy of care.',
-  'You are not alone in this moment. Someone who cares about you is only a message away.',
-  'Rest is not falling behind. It is one kind way of looking after yourself.',
-];
-const memoryQuiz = [
-  {question:'How do you feel when you are with me?',options:[
-    {label:'Safe and protected',response:'I’m glad you feel safe. You deserve care that feels kind and steady.'},
-    {label:'Happy',response:'That makes me smile. I hope we keep finding little reasons to laugh.'},
-    {label:'Cant explain in words',response:'That’s completely okay. You never have to find perfect words here.'},
-    {label:'None of the above',custom:true,response:'Thank you for sharing what feels true for you.'},
-  ]},
-  {question:'What do you do if you get a second chance in life?',options:[
-    {label:'Will you continue the relation with me',response:'Thank you for telling me honestly. We can take things gently, one step at a time.'},
-    {label:'Just go back and come',response:'I hear you. There’s room here for your own hopes and choices.'},
-    {label:'I dont accept you love for the first time',response:'Thank you for being open. Your feelings and your pace are yours to decide.'},
-    {label:'None',custom:true,response:'Thank you for sharing your own answer.'},
-  ]},
-  {question:'What thing makes you feel special in me?',options:[
-    {label:'Your Love towards me',response:'I’m glad my care reaches you. I want it to feel gentle and sincere.'},
-    {label:'Caring',response:'I’m happy that caring comes through. You deserve to feel cared for.'},
-    {label:'Supporting me all the time',response:'I’m glad you feel supported. I’ll keep showing up with kindness.'},
-    {label:'None',custom:true,response:'Thank you for sharing your own answer.'},
-  ]},
-  {question:'Do you want to go a long weekend trip with me? If yes, then which place?',options:[
-    {label:'Yes — let me pick a place',response:'A little trip daydream! Pick whichever place sounds happiest; there’s no rush to plan.'},
-    {label:'Maybe when the time feels right',response:'That sounds lovely. We can let the idea wait until it feels comfortable for you.'},
-    {label:'Let’s keep dreaming for now',response:'Dreaming counts too. We can leave this as a happy little maybe.'},
-    {label:'Just taking things easy for now',response:'Absolutely. Easy and comfortable is a lovely plan all by itself.'},
-  ]},
-  {question:'What do you think of my love for you?',options:[
-    {label:'Genuine',response:'Thank you. I hope it always feels honest, kind, and free of pressure.'},
-    {label:'100%',response:'That means a lot. I’ll keep showing care through patience and respect.'},
-    {label:'Something I cant explain',response:'That’s okay. You don’t have to explain everything for it to matter.'},
-    {label:'None',custom:true,response:'Thank you for sharing your own answer.'},
-  ]},
-  {question:'What were you wearing when I first saw you on August 25?',options:[
-    {label:'Red dress',response:'That red dress is a sweet memory I still carry.'},
-    {label:'Blue dress',response:'A lovely guess—thank you for taking this trip down memory lane.'},
-    {label:'Black t-shirt',response:'The black T-shirt was another special day. Thank you for remembering.'},
-    {label:'None',custom:true,response:'Your version of the memory matters too.'},
-  ]},
-  {question:'What made our September 10 Red Chillies outing so special?',options:[
-    {label:'Biryani & hand-feeding',response:'Yes—the biryani and the hilariously sweet hand-feeding attempt.'},
-    {label:'Just snacks',response:'Snacks are always welcome. That outing had a few more memorable details too.'},
-    {label:'A quick hello',response:'A quick hello can become a lovely memory. I’m glad we shared that day.'},
-    {label:'None',custom:true,response:'I’d love to hear what part stayed with you.'},
-  ]},
-  {question:'Which film did we watch together on October 13 (black t-shirt day)?',options:[
-    {label:'Aravinda Sametha',response:'That’s the one—our first movie outing and your black T-shirt.'},
-    {label:'Salaar',response:'A fun guess. The movie we shared that day was Aravinda Sametha.'},
-    {label:'Rangasthalam',response:'Another good film. Our October 13 movie was Aravinda Sametha.'},
-    {label:'None',custom:true,response:'No worries—some memories are about the feeling more than the title.'},
-  ]},
-  {question:'What happened around September 25 and November 6?',options:[
-    {label:'September 25 chocolate & relationship start + November 6 hero fight',response:'Exactly—a chocolate, a new beginning, and a playful favourite-hero debate.'},
-    {label:'Nothing special',response:'Even small days can hold something lovely when we look back.'},
-    {label:'A long vacation',response:'A fun daydream! Those dates hold a chocolate and a memorable hero debate.'},
-    {label:'None',custom:true,response:'Your memory of those days matters. Thank you for sharing it.'},
-  ]},
-  {question:'Where did we share secret talks and notes?',options:[
-    {label:'During study hours',response:'Yes—quiet talks, passed notes, and studying side by side.'},
-    {label:'At a restaurant',response:'We shared restaurant memories too, and the secret notes were from classroom days.'},
-    {label:'On a train',response:'A sweet thought. The secret talks and notes happened during study hours.'},
-    {label:'None',custom:true,response:'That’s okay. You can share what you remember in your own words.'},
-  ]},
-];
-const tripDestinations = [
-  {label:'Goa',response:'Goa sounds like sunshine, sea air, and absolutely no alarm clocks.'},
-  {label:'Kerala',response:'Kerala would be so lovely—green views, quiet backwaters, and a slower pace.'},
-  {label:'Vizag',response:'Vizag! A seaside stroll and a long weekend with room to breathe sounds wonderful.'},
-  {label:'Manali',response:'Manali has cozy mountain-daydream energy. Consider the panda very excited.'},
-];
-const sealedMemories = [
-  {title:'The red dress',note:'August 25 — the first time I saw you in that red dress, and the moment that stayed with me.'},
-  {title:'Biryani & giggles',note:'September 10 at Red Chillies — sharing biryani and laughing through the hand-feeding attempt.'},
-  {title:'Movie night',note:'October 13 — Aravinda Sametha, your black T-shirt, and a first movie outing I still remember.'},
-  {title:'Classroom secrets',note:'Quiet talks, passing letters, and study hours that became some of my favourite memories.'},
-];
-// Replace this sample with the exact Telugu/English words in birthday-wish.mp3.
-// Optional precise captions: [{ start: 0, end: 2.2, text: 'హాయ్ హర్షితా' }, ...]
-// With no timed segments, the sample transcript is distributed across the audio duration.
-const voiceFallbackTranscript = 'హాయ్ హర్షితా, నీకు పుట్టినరోజు శుభాకాంక్షలు. Happy birthday, Harshitha! నీ జీవితం ఆనందంతో నిండాలి. Take your time, breathe easy, and keep smiling. నువ్వు చాలా విలువైనదానివి. I’m always here as your friend.';
-const voiceCaptionSegments = [];
-function EntrancePanda(){return <svg className="entrance-panda-art" viewBox="0 0 240 280" role="img" aria-label="A cheerful panda walking in to celebrate"><defs><linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff"/><stop offset="1" stopColor="#e9e5ed"/></linearGradient><linearGradient id="darkfur" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#302b3a"/><stop offset="1" stopColor="#09090d"/></linearGradient><filter id="panda-shadow" x="-40%" y="-30%" width="180%" height="180%"><feDropShadow dx="0" dy="10" stdDeviation="8" floodColor="#392b4f" floodOpacity=".2"/></filter></defs><ellipse cx="120" cy="263" rx="72" ry="10" fill="#4b395d" opacity=".1"/><g filter="url(#panda-shadow)"><path d="M76 150Q55 169 63 222Q65 252 92 252H148Q175 252 177 222Q185 169 164 150Z" fill="url(#fur)" stroke="#ddd8e4" strokeWidth="2"/><path d="M79 222Q59 237 68 253Q73 263 105 258L113 249 108 226Z" fill="url(#darkfur)"/><path d="M161 222Q181 237 172 253Q167 263 135 258L127 249 132 226Z" fill="url(#darkfur)"/><g className="entrance-arm entrance-arm-left"><path d="M79 153Q55 156 49 180L67 204 100 178Z" fill="url(#darkfur)"/><ellipse cx="71" cy="199" rx="19" ry="16" fill="#17151c"/><ellipse cx="71" cy="198" rx="10" ry="8" fill="#f8f6fa"/><circle cx="63" cy="190" r="3" fill="#fff"/><circle cx="72" cy="187" r="3" fill="#fff"/><circle cx="80" cy="191" r="3" fill="#fff"/></g><g className="entrance-arm entrance-arm-right"><path d="M161 153Q185 156 191 180L173 204 140 178Z" fill="url(#darkfur)"/><ellipse cx="169" cy="199" rx="19" ry="16" fill="#17151c"/><ellipse cx="169" cy="198" rx="10" ry="8" fill="#f8f6fa"/><circle cx="161" cy="190" r="3" fill="#fff"/><circle cx="170" cy="187" r="3" fill="#fff"/><circle cx="178" cy="191" r="3" fill="#fff"/></g><circle cx="120" cy="101" r="69" fill="url(#fur)" stroke="#ddd8e4" strokeWidth="2"/><circle cx="66" cy="51" r="25" fill="url(#darkfur)"/><circle cx="174" cy="51" r="25" fill="url(#darkfur)"/><path d="M70 81Q84 59 104 77L107 111Q91 132 73 116Z" fill="url(#darkfur)"/><path d="M170 81Q156 59 136 77L133 111Q149 132 167 116Z" fill="url(#darkfur)"/><ellipse cx="91" cy="98" rx="6" ry="8" fill="#fff"/><ellipse cx="149" cy="98" rx="6" ry="8" fill="#fff"/><circle cx="93" cy="99" r="3.2" fill="#17151c"/><circle cx="147" cy="99" r="3.2" fill="#17151c"/><ellipse cx="120" cy="119" rx="10" ry="7" fill="#17151c"/><path d="M110 130Q120 141 130 130" fill="none" stroke="#62566a" strokeWidth="3" strokeLinecap="round"/><circle cx="82" cy="128" r="9" fill="#f3a9b6" opacity=".45"/><circle cx="158" cy="128" r="9" fill="#f3a9b6" opacity=".45"/></g></svg>}
-function Butterfly({className=''}) {return <svg className={`butterfly ${className}`} viewBox="0 0 50 42" aria-hidden="true"><path d="M25 20C9-2 1 12 14 23 5 32 14 43 25 26 37 43 46 32 36 23 49 12 41-2 25 20z" fill="#cbb8ff"/><path d="M25 15v19m0-19-5-7m5 7 5-7" fill="none" stroke="#7350cc" strokeWidth="1.5" strokeLinecap="round"/><circle cx="18" cy="17" r="2" fill="#fff"/><circle cx="33" cy="30" r="2" fill="#fff"/></svg>}
-function PandaHug(){return <div className="panda-hug-pair"><img className="panda-hug-photo" src="/images/panda-hug.jpg" alt="Two giant pandas curled together in a warm, playful hug"/><span className="hug-heart" aria-hidden="true">♡</span></div>}
-function FairyLights(){return <div className="fairy-lights" aria-hidden="true"><span className="light-wire"/>{Array.from({length:19},(_,i)=><i className="fairy-bulb" key={i} style={{left:`${i*100/18}%`,'--drop':`${i%2?12:5}px`,'--twinkle-delay':`${(i%7)*.31}s`}}/>)}</div>}
-function StoryNavigation({step,onBack,onNext,nextLabel}){return <nav className="story-navigation" aria-label={`Birthday story step ${step} of 5`}><button className="story-back" type="button" onClick={onBack} disabled={step===1}><ChevronLeft size={16}/> Back</button><span className="story-progress">STEP {String(step).padStart(2,'0')} <i/> 05</span><button className="button button-primary story-next" type="button" onClick={onNext}>{nextLabel} <ArrowRight size={16}/></button></nav>}
+const variants = {
+  enter: (dir) => ({ opacity: 0, y: dir * 36, scale: 0.97, filter: 'blur(14px)' }),
+  center: { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' },
+  exit: (dir) => ({ opacity: 0, y: dir * -28, scale: 1.02, filter: 'blur(10px)' }),
+};
 
-export default function App(){
-  const [flowStep,setFlowStep]=useState(1);
-  const [quote,setQuote]=useState(null); const [photo,setPhoto]=useState(null); const [mobileMenu,setMobileMenu]=useState(false);
-  const [hugOpen,setHugOpen]=useState(false);
-  const [openCard,setOpenCard]=useState(null); const [lightsDimmed,setLightsDimmed]=useState(false);
-  const [openedGifts,setOpenedGifts]=useState([]); const [openedMemories,setOpenedMemories]=useState([]);
-  const [quizOpen,setQuizOpen]=useState(true); const [quizComplete,setQuizComplete]=useState(false); const [quizIndex,setQuizIndex]=useState(0); const [quizFeedback,setQuizFeedback]=useState(null); const [quizLocked,setQuizLocked]=useState(false); const [quizDestinationOpen,setQuizDestinationOpen]=useState(false); const [quizCustomOpen,setQuizCustomOpen]=useState(false); const [quizDraft,setQuizDraft]=useState(''); const [quizAnswers,setQuizAnswers]=useState({}); const [unlocking,setUnlocking]=useState(false); const quizTimer=useRef(null);
-  const [entranceActive,setEntranceActive]=useState(true); const [entrancePhase,setEntrancePhase]=useState('preload');
-  const [candlesLit,setCandlesLit]=useState(true); const [wishOpen,setWishOpen]=useState(false); const [celebrating,setCelebrating]=useState(false);
-  const [listening,setListening]=useState(false); const [micNote,setMicNote]=useState(''); const micCleanup=useRef(null);
-  const [musicMuted,setMusicMuted]=useState(false); const [autoplayBlocked,setAutoplayBlocked]=useState(false); const [progress,setProgress]=useState(0); const [volume,setVolume]=useState(.7); const audioRef=useRef(null);
-  const [voicePlaying,setVoicePlaying]=useState(false); const [voiceProgress,setVoiceProgress]=useState(0); const [voiceElapsed,setVoiceElapsed]=useState(0); const [voiceDuration,setVoiceDuration]=useState(0); const [voiceMessage,setVoiceMessage]=useState(''); const wishAudioRef=useRef(null);
-  const [voiceModalOpen,setVoiceModalOpen]=useState(false); const backgroundWasPlaying=useRef(false);
-  const newQuote=()=>{let next; do {next=affirmations[Math.floor(Math.random()*affirmations.length)]} while(next===quote);setQuote(next)};
-  const closePhoto=()=>setPhoto(null);
-  const lightCandles=()=>{setCandlesLit(false);setWishOpen(true);setCelebrating(true);window.setTimeout(()=>setCelebrating(false),5200)};
-  const relightCandles=()=>{setCandlesLit(true);setWishOpen(false);setMicNote('')};
-  const goToStep=(step,targetId)=>{if(flowStep===5&&step!==5&&voicePlaying){wishAudioRef.current?.pause();setVoicePlaying(false);resumeBackground()}setFlowStep(step);setMobileMenu(false);if(targetId)window.setTimeout(()=>document.getElementById(targetId)?.scrollIntoView({behavior:'smooth',block:'start'}),60);else window.scrollTo({top:0,behavior:'smooth'})};
-  const skipQuiz=()=>{if(quizTimer.current)window.clearTimeout(quizTimer.current);setQuizOpen(false);setQuizComplete(true);setQuizDestinationOpen(false);setQuizCustomOpen(false);setQuizLocked(false)};
-  const advanceQuiz=(delay=650)=>{setQuizLocked(true);quizTimer.current=window.setTimeout(()=>{if(quizIndex<memoryQuiz.length-1){setQuizIndex(index=>index+1);setQuizLocked(false);setQuizFeedback(null);setQuizDestinationOpen(false);setQuizCustomOpen(false);setQuizDraft('')}else{setQuizOpen(false);setUnlocking(true);quizTimer.current=window.setTimeout(()=>{setUnlocking(false);setQuizComplete(true);setQuizLocked(false)},900)}},delay)};
-  const answerQuiz=(choice)=>{if(quizLocked)return;const current=memoryQuiz[quizIndex];const selected=current.options[choice];setQuizAnswers(answers=>({...answers,[quizIndex]:{question:current.question,choice:selected.label,customText:''}}));setQuizFeedback({kind:'correct',text:selected.response});if(quizIndex===3&&choice===0){setQuizDestinationOpen(true);return}if(selected.custom){setQuizCustomOpen(true);setQuizDraft('');return}setQuizCustomOpen(false);advanceQuiz()};
-  const submitCustomAnswer=()=>{if(quizLocked)return;const current=memoryQuiz[quizIndex];const selected=current.options.find(option=>option.custom);const customText=quizDraft.trim();setQuizAnswers(answers=>({...answers,[quizIndex]:{question:current.question,choice:selected?.label||'None',customText}}));setQuizFeedback({kind:'correct',text:customText?'Thank you for sharing your own words. ♡':'That’s okay—you can leave it blank and keep going. ♡'});advanceQuiz(550)};
-  const answerDestination=(destination)=>{if(quizLocked)return;const current=memoryQuiz[quizIndex];setQuizAnswers(answers=>({...answers,[quizIndex]:{question:current.question,choice:'Yes — let me pick a place',destination:destination.label,customText:''}}));setQuizFeedback({kind:'correct',text:destination.response});setQuizCustomOpen(false);advanceQuiz(750)};
-  const replayEntrance=()=>{setEntrancePhase('preload');setEntranceActive(true)};
-  const toggleMemory=(index)=>setOpenedMemories(current=>current.includes(index)?current.filter(item=>item!==index):[...current,index]);
-  useEffect(()=>()=>{if(quizTimer.current)window.clearTimeout(quizTimer.current)},[]);
-  useEffect(()=>{if(!entranceActive)return;if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){setEntranceActive(false);return}const delays={preload:500,drag:2900,clap:650,crackers:1150};const timer=window.setTimeout(()=>{if(entrancePhase==='preload')setEntrancePhase('drag');else if(entrancePhase==='drag')setEntrancePhase('clap');else if(entrancePhase==='clap')setEntrancePhase('crackers');else setEntranceActive(false)},delays[entrancePhase]);return()=>window.clearTimeout(timer)},[entranceActive,entrancePhase]);
-  useEffect(()=>()=>{micCleanup.current?.(); if(audioRef.current)audioRef.current.pause();if(wishAudioRef.current)wishAudioRef.current.pause()},[]);
-  useEffect(()=>{if(audioRef.current){audioRef.current.volume=volume;audioRef.current.muted=musicMuted}},[volume,musicMuted]);
-  useEffect(()=>{
-    const audio=audioRef.current;if(!audio)return;
-    const start=()=>{audio.volume=volume;audio.muted=musicMuted;audio.play().then(()=>setAutoplayBlocked(false)).catch(()=>{if(audio.paused)setAutoplayBlocked(true)})};
-    start();
-    document.addEventListener('pointerdown',start,{once:true,capture:true});
-    document.addEventListener('keydown',start,{once:true});
-    return()=>{document.removeEventListener('pointerdown',start,true);document.removeEventListener('keydown',start)};
-  },[]);
-  const startMic=async()=>{
-    if(!navigator.mediaDevices?.getUserMedia){setMicNote('This browser can’t use a microphone here — tap the candle button instead.');return}
-    try{
-      const stream=await navigator.mediaDevices.getUserMedia({audio:true}); const AudioCtx=window.AudioContext||window.webkitAudioContext;
-      if(!AudioCtx){stream.getTracks().forEach(t=>t.stop());setMicNote('No microphone support on this device. The button works perfectly!');return}
-      const ctx=new AudioCtx(); const analyser=ctx.createAnalyser(); analyser.fftSize=512; ctx.createMediaStreamSource(stream).connect(analyser);
-      const samples=new Uint8Array(analyser.fftSize); let loudFrames=0; let active=true;
-      const cleanup=()=>{if(!active)return;active=false;cancelAnimationFrame(frame);stream.getTracks().forEach(t=>t.stop());ctx.close();setListening(false);micCleanup.current=null};
-      micCleanup.current=cleanup;setListening(true);setMicNote('Listening for a birthday puff… give the candles a little whoosh!');
-      const started=Date.now(); let frame;
-      const detect=()=>{if(!active)return;analyser.getByteTimeDomainData(samples);let energy=0;for(const sample of samples){const v=(sample-128)/128;energy+=v*v}const rms=Math.sqrt(energy/samples.length);loudFrames=rms>.095?loudFrames+1:Math.max(0,loudFrames-1);if(loudFrames>=5){cleanup();setMicNote('Puff detected! Make a wish, Lovely!');lightCandles();return}if(Date.now()-started>12000){cleanup();setMicNote('The candles are patient — tap the button whenever you’re ready.');return}frame=requestAnimationFrame(detect)};
-      frame=requestAnimationFrame(detect);
-    }catch{setListening(false);setMicNote('Mic access is off, no worries! Tap “Blow the candles” for the same celebration.');}
-  };
-  const toggleMusicMute=()=>setMusicMuted((current)=>!current);
-  const openHug=()=>setHugOpen(true);
-  const resumeBackground=()=>{if(!backgroundWasPlaying.current||!audioRef.current)return;backgroundWasPlaying.current=false;audioRef.current.play().then(()=>setAutoplayBlocked(false)).catch(()=>setAutoplayBlocked(true))};
-  const toggleVoice=async()=>{setVoiceModalOpen(true);if(!birthdayWishUrl||!wishAudioRef.current){setVoiceMessage('Add your recording at public/audio/birthday-wish.mp3 to enable playback. The sample bilingual transcript is ready to replace with the exact words.');return}if(voicePlaying){wishAudioRef.current.pause();setVoicePlaying(false);resumeBackground()}else{backgroundWasPlaying.current=Boolean(audioRef.current&&!audioRef.current.paused);audioRef.current?.pause();try{await wishAudioRef.current.play();setVoicePlaying(true);setVoiceMessage('')}catch{setVoicePlaying(false);resumeBackground();setVoiceMessage('This recording could not be played right now. Please check the audio file.')}}};
-  const replayVoice=async()=>{if(!birthdayWishUrl||!wishAudioRef.current){setVoiceMessage('Add your recording at public/audio/birthday-wish.mp3 to enable playback.');return}backgroundWasPlaying.current=voicePlaying||Boolean(audioRef.current&&!audioRef.current.paused);audioRef.current?.pause();wishAudioRef.current.currentTime=0;setVoiceElapsed(0);setVoiceProgress(0);try{await wishAudioRef.current.play();setVoicePlaying(true);setVoiceMessage('')}catch{setVoicePlaying(false);resumeBackground();setVoiceMessage('This recording could not be played right now.')}};
-  const closeVoiceModal=()=>{setVoiceModalOpen(false);if(voicePlaying){wishAudioRef.current?.pause();setVoicePlaying(false)}resumeBackground()};
-  const captionDuration=voiceDuration||45;
-  const activeVoiceSegment=voiceCaptionSegments.length?voiceCaptionSegments.find(segment=>voiceElapsed>=segment.start&&voiceElapsed<=segment.end):{start:0,end:captionDuration,text:voiceFallbackTranscript};
-  const activeVoiceWords=(activeVoiceSegment?.text||'').trim().split(/\s+/).filter(Boolean);
-  const segmentProgress=activeVoiceSegment?Math.max(0,Math.min(1,(voiceElapsed-activeVoiceSegment.start)/(activeVoiceSegment.end-activeVoiceSegment.start||1))):0;
-  const exactWordPosition=segmentProgress*activeVoiceWords.length;
-  const activeWordIndex=Math.min(activeVoiceWords.length-1,Math.floor(exactWordPosition));
-  const activeWord=activeVoiceWords[activeWordIndex]||'';
-  const activeLetterCount=segmentProgress>=1?activeWord.length:Math.max(1,Math.ceil((exactWordPosition-activeWordIndex)*activeWord.length));
-  const formatTime=(seconds)=>`${Math.floor((seconds||0)/60)}:${String(Math.floor((seconds||0)%60)).padStart(2,'0')}`;
-  useEffect(()=>{const targets=document.querySelectorAll('.hero-copy,.hero-art,.section,.traditions-card,.memory-card,.closing-content');if(!('IntersectionObserver'in window)){targets.forEach(el=>el.classList.add('reveal-visible'));return}const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('reveal-visible');observer.unobserve(entry.target)}}),{threshold:.08});targets.forEach(el=>{el.classList.add('reveal-on-scroll');observer.observe(el)});return()=>observer.disconnect()},[]);
-  const voicePlayer = (
-    <div className="hero-voice"><div className="voice-copy"><p className="mini-overline">A LITTLE SOMETHING IN MY OWN VOICE</p><h2>Listen to my <em>birthday wish.</em></h2><p>Save this for your birthday or a day that needs a little warmth.</p><div className="voice-controls"><button className="voice-play" onClick={toggleVoice} aria-label="Open and play birthday wish"><Play fill="currentColor"/></button><div className="voice-track"><div className={`voice-wave ${voicePlaying?'active':''}`} aria-hidden="true">{Array.from({length:25},(_,i)=><i key={i} style={{'--wave':(i*7%18)+5}}/>)}</div><div className="voice-status" aria-live="polite">{birthdayWishUrl?'Tap to listen to the recording ♡':'Your voice note will appear here when birthday-wish.mp3 is added.'}</div></div></div>{birthdayWishUrl&&<audio ref={wishAudioRef} src={birthdayWishUrl} preload="metadata" onLoadedMetadata={e=>setVoiceDuration(e.currentTarget.duration||0)} onTimeUpdate={e=>{setVoiceElapsed(e.currentTarget.currentTime);setVoiceProgress(e.currentTarget.duration?e.currentTarget.currentTime/e.currentTarget.duration*100:0)}} onEnded={()=>{setVoicePlaying(false);setVoiceProgress(0);resumeBackground()}} onError={()=>{setVoicePlaying(false);resumeBackground();setVoiceMessage('The birthday voice recording could not be loaded.')}}/>}</div></div>
+export default function App() {
+  const [[index, direction], setPage] = useState([0, 1]);
+  const [started, setStarted] = useState(false);
+  const [unlocked, setUnlocked] = useState(false);
+  const [musicOn, setMusicOn] = useState(true);
+  const [ducked, setDucked] = useState(false);
+  const musicRef = useRef(null);
+
+  // The furthest screen she may visit: the quiz gate blocks everything after it.
+  const maxReachable = !started ? 0 : unlocked ? SCREENS.length - 1 : QUIZ;
+
+  const goTo = useCallback(
+    (target) => {
+      const clamped = Math.max(0, Math.min(target, maxReachable));
+      setPage(([current]) => (clamped === current ? [current, 1] : [clamped, clamped > current ? 1 : -1]));
+    },
+    [maxReachable],
   );
-  return <>
-    {unlocking&&<div className="unlock-overlay" role="status" aria-live="polite"><div className="unlock-sigil">♡</div><p>MEMORIES UNLOCKED</p><h2>Now, your surprise…</h2><span className="unlock-ring"/></div>}
-    {entranceActive&&<div className={`entrance-overlay entrance-${entrancePhase}`} role="dialog" aria-label="Birthday celebration entrance"><div className="entrance-particles" aria-hidden="true">{Array.from({length:34},(_,i)=><i key={i} style={{'--particle-x':`${(i*37)%100}%`,'--particle-y':`${(i*53)%100}%`,'--particle-delay':`${(i%9)*-.55}s`,'--particle-size':`${3+(i%4)}px`}}>{i%5===0?'✦':'•'}</i>)}</div><div className="entrance-glow"/><div className="entrance-panda"><EntrancePanda/></div><div className="entrance-title"><span className="mini-overline">A LITTLE SURPRISE FOR YOU</span><h2><span className="entrance-line">{'Happy birthday'.split('').map((letter,index)=><span className="entrance-letter" key={`welcome-${index}`} style={{'--letter-index':index}}>{letter===' '?'\u00a0':letter}</span>)}</span><br/><em className="entrance-line">{'Harshiee'.split('').map((letter,index)=><span className="entrance-letter" key={`name-${index}`} style={{'--letter-index':index+15}}>{letter}</span>)}</em></h2></div><div className="entrance-crackers" aria-hidden="true">{Array.from({length:24},(_,i)=><i key={i} style={{'--burst-x':`${(i-12)*20}px`,'--burst-y':`${(i%7-3)*26}px`,'--burst-delay':`${i%8*.04}s`}}>{i%3===0?'✦':i%3===1?'✿':'•'}</i>)}</div><button className="entrance-skip" onClick={()=>setEntranceActive(false)}>Skip entrance <ArrowRight size={14}/></button></div>}
-    <header className="nav"><a className="brand" href="#home" onClick={event=>{event.preventDefault();goToStep(1)}}><span className="brand-flower">✿</span> a little lovely place</a><button className="lights-toggle" onClick={()=>setLightsDimmed(!lightsDimmed)} aria-pressed={lightsDimmed} aria-label={lightsDimmed?'Brighten the fairy lights':'Dim the fairy lights'}><Lightbulb size={16}/><span>{lightsDimmed?'Lights dimmed':'Fairy lights'}</span></button><button className="menu-toggle" aria-label="Open navigation" onClick={()=>setMobileMenu(!mobileMenu)}><Menu/></button><nav className={mobileMenu?'nav-links open':'nav-links'}><a href="#gifts" onClick={event=>{event.preventDefault();goToStep(3,'gifts')}}>Little gifts</a><a href="#gallery" onClick={event=>{event.preventDefault();goToStep(3,'gallery')}}>Photo heart</a><a className="nav-cta" href="#wish" onClick={event=>{event.preventDefault();goToStep(4,'wish')}}>A note from my heart <Heart size={15}/></a></nav></header>
-    <main className={lightsDimmed?'lights-dimmed':''}>
-      <div className={`story-screen story-step-one ${flowStep===1?'is-active':'is-hidden'}`} aria-hidden={flowStep!==1}>
-        <section className="hero" id="home"><FairyLights/><div className="hero-orb orb-one"/><div className="hero-orb orb-two"/><Butterfly className="butterfly-one"/><Butterfly className="butterfly-two"/><div className="hero-copy"><div className="eyebrow"><Sparkles size={15}/> A LITTLE CORNER MADE JUST FOR YOU <Sparkles size={15}/></div><p className="hero-date">DECEMBER 22 · YOUR VERY OWN DAY</p><h1>Happy Birthday,<br/><span>Harshitha</span><span className="title-flower">✿</span></h1><p className="hero-intro">A little celebration for the girl who makes an ordinary day feel softer, brighter, and much more likely to include laughter.</p><div className="hero-buttons"><button className="button button-primary" type="button" onClick={()=>goToStep(2)}>Open your little gifts <ArrowRight size={17}/></button><button className="button button-quiet" onClick={replayEntrance}><RefreshCw size={15}/> Replay entrance</button></div><div className="born-note"><span className="born-line"/> Born on December 22, 2002 <span className="born-line"/></div><p className="plushie-teaser">A tiny panda plushie is saving you a seat by the cake. ♡</p></div><div className="hero-art"><div className="hero-photo-wrap"><img src="/images/memory-01.jpg" alt="Harshitha in a bright festive outfit surrounded by flowers"/><div className="photo-sticker">birthday girl <span>♡</span></div><div className="photo-sparkle">✦</div></div></div><button className="scroll-cue" type="button" onClick={()=>goToStep(2)} aria-label="Continue to birthday cake"><span>YOUR LITTLE SURPRISES AWAIT</span><ArrowDown size={15}/></button></section>
-        <StoryNavigation step={1} onBack={()=>{}} onNext={()=>goToStep(2)} nextLabel="Start the birthday story" />
-      </div>
-      <div className={`story-screen story-step-two ${flowStep===2?'is-active':'is-hidden'}`} aria-hidden={flowStep!==2}>
-        <section className="cake-section section" id="cake"><FairyLights/><div className="section-kicker"><span>02</span><i/> A BIRTHDAY WISH, JUST FOR YOU</div>
-          <div className="cake-heading"><div><p className="mini-overline">DECEMBER 22 · THE CANDLES ARE YOURS</p><h2>Make a wish, <em>Harshiee.</em></h2><p>One soft breath, one happy wish, and a tiny panda plushie cheering from the front row. Tap the cake or use the button whenever you’re ready.</p></div><div className="cake-side-note"><span className="panda-plush" aria-hidden="true">🐼</span><span>A mini panda plushie<br/>is here to celebrate ♡</span></div></div>
-          <div className="cake-stage"><div className="cake-glow"/><button className={`cake cake-clickable ${candlesLit?'':'cake-out'}`} type="button" disabled={!candlesLit} aria-label={candlesLit?'Blow out the birthday candles':'Candles are out. Relight the birthday cake'} onClick={candlesLit?lightCandles:undefined}>
-            <div className="candles">{[0,1,2].map(candle=><span className="candle" key={candle}><i className="flame"/><i className="smoke">〰</i></span>)}</div>
-            <div className="cake-top">Make a wish</div><div className="cake-layer layer-top"/><div className="cake-layer layer-mid"/><div className="cake-layer layer-bottom"/><div className="cake-plate"/>
-          </button><Butterfly className="cake-butterfly"/>{celebrating&&<div className="confetti" aria-hidden="true">{Array.from({length:24},(_,index)=><i key={index} style={{'--i':index}}>✦</i>)}</div>}</div>
-          <div className="cake-controls">{candlesLit?<><button className="button button-primary" onClick={lightCandles}>Blow the candles <Sparkles size={16}/></button><button className="button mic-button" onClick={startMic}><Mic size={15}/>{listening?'Listening…':'Blow with a little breath'}</button></>:<button className="button button-soft" onClick={relightCandles}><RefreshCw size={15}/> Relight the candles</button>}</div><p className="mic-note" aria-live="polite">{micNote||'The button always works—microphone permission is completely optional.'}</p>
-        </section>
-        <StoryNavigation step={2} onBack={()=>goToStep(1)} onNext={()=>goToStep(3)} nextLabel="Keep going" />
-      </div>
-      <div className={`story-screen story-step-three ${flowStep===3?'is-active':'is-hidden'}`} aria-hidden={flowStep!==3}>
-        <section className="quiz-story-section section" id="quiz-story"><div className="section-kicker"><span>03</span><i/> QUESTIONS & LITTLE MEMORIES</div>
-          {quizOpen&&<div className="quiz-gate quiz-inline" role="region" aria-labelledby="quiz-title">
-      <div className="quiz-aurora" aria-hidden="true"/>
-      <div className="quiz-card">
-        <span className="quiz-flourish" aria-hidden="true">✦ <i>♡</i> ✦</span>
-        <p className="quiz-kicker">A LITTLE MEMORY CHECK-IN</p>
-        <h1 id="quiz-title">Unlock Your Birthday Surprise</h1>
-        <p className="quiz-intro">A few personal questions and shared memories. No right answers—just a little space to share what feels right.</p>
-        <div className="quiz-progress-label"><span>QUESTION {quizIndex+1} OF {memoryQuiz.length}</span><span>{Math.round(((quizIndex+1)/memoryQuiz.length)*100)}% complete</span></div>
-        <div className="quiz-progress-track"><i style={{width:`${((quizIndex+1)/memoryQuiz.length)*100}%`}}/></div>
-        <div className="quiz-question" key={quizIndex}>
-          <h2>{memoryQuiz[quizIndex].question}</h2>
-          <div className="quiz-options">{memoryQuiz[quizIndex].options.map((option,index)=><button key={option.label} disabled={quizLocked} onClick={()=>answerQuiz(index)}>{option.label}<span aria-hidden="true">↗</span></button>)}</div>
-          {quizIndex===3&&quizDestinationOpen&&<div className="quiz-destinations" aria-label="Choose a trip destination">{tripDestinations.map((destination,index)=><button key={destination.label} disabled={quizLocked} onClick={()=>answerDestination(destination)}><span className="destination-letter">{String.fromCharCode(97+index)})</span>{destination.label}<span aria-hidden="true">✦</span></button>)}</div>}
-          {quizCustomOpen&&<div className="quiz-custom-answer"><label htmlFor="quiz-custom-input">Your answer <span>(optional)</span></label><div className="quiz-custom-row"><input id="quiz-custom-input" type="text" maxLength={240} disabled={quizLocked} value={quizDraft} onChange={event=>{const value=event.target.value;setQuizDraft(value);setQuizAnswers(answers=>({...answers,[quizIndex]:{...answers[quizIndex],customText:value}}))}} onKeyDown={event=>{if(event.key==='Enter')submitCustomAnswer()}} placeholder="Write anything you’d like…"/><button type="button" disabled={quizLocked} onClick={submitCustomAnswer}>Continue <ArrowRight size={14}/></button></div><p>You can leave this blank and continue whenever you’re ready.</p></div>}
-          <p className={`quiz-feedback ${quizFeedback?.kind||''}`} aria-live="polite">{quizFeedback?.text||'Choose the answer that feels right for you ♡'}</p>
-        </div>
-        <button className="quiz-skip" onClick={skipQuiz}>Skip to Surprise <ArrowRight size={14}/></button>
-      </div>
-    </div>}
-          {quizComplete&&<div className="quiz-complete"><span aria-hidden="true">✦ ♡ ✦</span><p className="mini-overline">THANK YOU FOR SHARING</p><h2>Your memories are safe here.</h2><p>Take your time with the photos and moments below. There’s no score to keep—only stories to revisit.</p></div>}
-        </section>
-        <section className="gifts-section section" id="gifts"><FairyLights/><div className="section-kicker"><span>02</span><i/> A FEW LITTLE GIFTS FOR YOUR HEART</div><div className="gifts-heading"><p className="mini-overline">OPEN ONE · OR OPEN THEM ALL</p><h2>Small boxes.<br/><em>Big love inside.</em></h2><p>Each little parcel is wrapped with a thought you can keep for the days you need it.</p></div><div className="gift-grid">{[{icon:'✿',title:'A reminder of your light',quote:'You make the world feel kinder just by being exactly who you are. Keep this one for a day when you need to remember your own lovely light.'},{icon:'☀',title:'A pocket of courage',quote:'You do not need every answer today. One soft breath, one small step, and a little patience with yourself are more than enough.'},{icon:'♡',title:'A tiny smile delivery',quote:'Official panda report: you are brilliant, the snacks are nearby, and absolutely nobody expects you to have your whole life sorted by Tuesday.'},{icon:'✦',title:'For the tender days',quote:'Hard days are part of your story, never the whole story. Let someone care for you while you find your way back to calmer ground.'}].map((gift,index)=><button key={gift.title} className={`gift-box ${openedGifts.includes(index)?'gift-open':''}`} onClick={()=>setOpenedGifts(openedGifts.includes(index)?openedGifts.filter(item=>item!==index):[...openedGifts,index])} aria-expanded={openedGifts.includes(index)}><span className="gift-visual"><span className="gift-lid"/><span className="gift-body"><i className="gift-ribbon"/><b>{gift.icon}</b></span><span className="gift-sparkles">✦ ✧ ✿</span></span><span className="gift-title">{gift.title}</span><span className="gift-prompt">{openedGifts.includes(index)?'Close your gift':'Open your gift'}</span>{openedGifts.includes(index)&&<span className="gift-quote">“{gift.quote}”</span>}</button>)}</div><div className="sealed-memories"><div className="sealed-memories-heading"><p className="mini-overline">A FEW ENVELOPES FROM MEMORY LANE</p><h3>Open a little <em>keepsake.</em></h3></div><div className="memory-envelope-grid">{sealedMemories.map((memory,index)=><button key={memory.title} className={`memory-envelope ${openedMemories.includes(index)?'is-open':''}`} onClick={()=>toggleMemory(index)} aria-expanded={openedMemories.includes(index)}><span className="envelope-art" aria-hidden="true"><i className="envelope-sheet"/><i className="envelope-pocket"/><i className="envelope-flap"/><b className="envelope-seal">♡</b></span><span className="envelope-label">{openedMemories.includes(index)?memory.title:'A sealed little memory'}</span>{openedMemories.includes(index)?<span className="envelope-note">{memory.note}</span>:<span className="envelope-prompt">Tap to open</span>}</button>)}</div></div><p className="gift-signoff">No occasion needed. These are yours whenever you want them. ♡</p></section>
-        <section className="heart-gallery-section section" id="gallery"><FairyLights/><div className="section-kicker"><span>03</span><i/> A HEARTFUL LITTLE GALLERY</div><div className="memory-head"><div><p className="mini-overline">TAP A PHOTO TO OPEN THE MEMORY</p><h2>Little frames.<br/><em>A lot of heart.</em></h2></div><p>Fifteen little moments that mean the world to me—tap any photo whenever you want to look closer.</p></div><div className="heart-gallery">{photos.map((p,i)=><button className={`heart-photo-card heart-photo-${i+1}`} key={p.src} onClick={()=>setPhoto(i)} aria-label={`Open photo: ${p.label}`}><img src={p.src} alt={p.alt} loading={i>4?'lazy':'eager'}/><span className="heart-photo-spark">♡</span></button>)}</div></section>
-        <section className="beauty-section section" id="beauty"><FairyLights/><div className="section-kicker"><span>04</span><i/> THE THINGS I HOPE YOU SEE IN YOURSELF</div><div className="beauty-layout"><div className="beauty-photo"><img src="/images/memory-03.jpg" alt="A warm portrait of Harshitha smiling"/><span className="beauty-flower">✿</span></div><div className="beauty-copy"><p className="mini-overline">A NOTE I COULD NEVER FIT ON ONE CARD</p><h2>Your eyes.<br/><em>Your smile.<br/>Your whole lovely self.</em></h2><p>There is something about your eyes that has made me fall for you again and again — every day, every second. They have a way of making the world go quiet for a moment.</p><p>And that smile of yours brings its own kind of light. It can turn the smallest moment into one I want to remember. I hope you know your beauty is more than a photograph; it is the warmth, humour, and tenderness you bring with you.</p><div className="signature">You are wonderful, just as you are <span>♡</span></div><Butterfly className="beauty-butterfly"/></div></div></section>
-        <section className="timeline-section section" id="story"><FairyLights/><div className="section-kicker"><span>05</span><i/> OUR LITTLE TIMELINE</div><div className="timeline-heading"><p className="mini-overline">A FEW DAYS THAT STILL MAKE ME SMILE</p><h2>Our story, in<br/><em>little snapshots.</em></h2><p>Held gently, with gratitude for what each moment was.</p></div><div className="memory-timeline"><article className="timeline-item"><time>August 25</time><span className="timeline-dot">♡</span><div><h3>The red dress</h3><p>The first time I saw you in that red dress. I remember falling for you right there, trying very hard to act normal and not doing a brilliant job.</p></div></article><article className="timeline-item"><time>September 10</time><span className="timeline-dot">✿</span><div><h3>Red Chillies & biryani</h3><p>Our first outing, sharing biryani and laughing together. You tried to feed me with your hands and the mission was… a little chaotic, hahahah. Your smile made it perfect.</p></div></article><article className="timeline-item"><time>September 25</time><span className="timeline-dot">♡</span><div><h3>A chocolate and a yes</h3><p>You accepted my love with a chocolate. Sweet in every possible sense, and a day I still keep close.</p></div></article><article className="timeline-item"><time>October 13</time><span className="timeline-dot">✦</span><div><h3>First movie outing</h3><p>Aravinda Sametha, your black T-shirt, and the happy little feeling of going to a movie together.</p></div></article><article className="timeline-item"><time>November 6</time><span className="timeline-dot">☼</span><div><h3>The first hero debate</h3><p>A funny little fight about favourite heroes. The panda has reviewed the evidence and ruled that both sides deserved snacks.</p></div></article><article className="timeline-item"><time>Classroom days</time><span className="timeline-dot">✉</span><div><h3>Secret notes & study hours</h3><p>Quiet talks, passed letters, and studying side by side — some of my favourite memories are the simplest ones.</p></div></article></div></section>
-        <StoryNavigation step={3} onBack={()=>goToStep(2)} onNext={()=>goToStep(4)} nextLabel="Keep going" />
-      </div>
-      <div className={`story-screen story-step-four ${flowStep===4?'is-active':'is-hidden'}`} aria-hidden={flowStep!==4}>
-        <section className="closing section feelings-section" id="wish"><FairyLights/><div className="section-kicker"><span>06</span><i/> FROM MY HEART, WITH CARE</div><div className="closing-stars">✦ <span>✿</span> ✦</div><div className="closing-content"><p className="mini-overline">A LITTLE HONESTY, OFFERED GENTLY</p><h2>Just You, Harshiee</h2><p>Happy birthday, Harshiee. Today, more than anything, I just want you to smile without feeling tired or heavy inside.</p><p>I know you’ve been carrying a lot lately, and I saw the way you felt yesterday when you asked me if I’d ever question you or hold anything against you. Please hear me properly—never. Not once in my life. Whatever happened back in 2019, whatever made you feel guilty or held you back, you don’t have to carry that around with me.</p><p>For eight years, my heart stayed right where it was, not because I was keeping score, but simply because I loved you that much. You don’t owe me explanations, and you don’t have to be strong every single second just to make things look okay.</p><p>Whenever things feel too much, or even on a quiet day when you just feel low for no reason—one text is enough. I’m right here. No judgment, no pressure, just me in your corner.</p><button className="button hug-trigger closing-hug" onClick={openHug}>🐼 Need a Panda Hug?</button><div className="closing-signature">Always wishing you brighter days <Heart size={18} fill="currentColor"/></div><div className="closing-date"><span/> PEACE · JOY · ROOM TO BE YOURSELF <span/></div></div><div className="closing-doodle doodle-left">✿</div><div className="closing-doodle doodle-right">✧</div></section>
-        <StoryNavigation step={4} onBack={()=>goToStep(3)} onNext={()=>goToStep(5)} nextLabel="Keep going" />
-      </div>
-      <div className={`story-screen story-step-five ${flowStep===5?'is-active':'is-hidden'}`} aria-hidden={flowStep!==5}>
-        <section className="final-birthday-section section" id="final-wish"><FairyLights/><div className="section-kicker"><span>05</span><i/> YOUR LAST LITTLE SURPRISE</div><div className="final-birthday-card"><div className="final-card-sparkles" aria-hidden="true">✦　✿　♡　✿　✦</div><p className="mini-overline">FOR DECEMBER 22, AND EVERY DAY AFTER</p><h1>Happy Birthday,<br/><em>Harshiee</em></h1><p className="final-birthday-copy">May this year bring you peaceful mornings, laughter that comes easily, and bright days that feel like yours. You are valued, cared for, and always welcome to reach out—without pressure, and exactly as you are.</p>{voicePlayer}<div className="final-card-signoff">With warmth, always <Heart size={17} fill="currentColor"/></div></div></section>
-        <StoryNavigation step={5} onBack={()=>goToStep(4)} onNext={()=>goToStep(1)} nextLabel="Begin again" />
-      </div>
-    </main><footer><span>made with <Heart size={13} fill="currentColor"/> for you</span><span>keep this little pocket of sunshine close ✿</span></footer>
-    <aside className="music-dock" aria-label="Background music player"><div className="music-brand"><span className="music-icon"><Music2 size={17}/></span><span><b>Background Music</b><small>{autoplayBlocked?'Tap once to start the music':'Henry Moodie · Pick Up the Phone'}</small></span></div><audio ref={audioRef} src={backgroundMusicUrl} preload="auto" autoPlay loop muted={musicMuted} onPlaying={()=>setAutoplayBlocked(false)} onTimeUpdate={e=>setProgress(e.currentTarget.duration?e.currentTarget.currentTime/e.currentTarget.duration*100:0)} onError={()=>setAutoplayBlocked(true)}/><button className="music-mute" onClick={toggleMusicMute} aria-label={musicMuted?'Unmute music':'Mute music'} aria-pressed={musicMuted}>{musicMuted?<VolumeX size={17}/>:<Volume2 size={17}/>}</button><input className="music-progress" aria-label="Track progress" type="range" min="0" max="100" value={progress} onChange={e=>{const value=Number(e.target.value);setProgress(value);if(audioRef.current?.duration)audioRef.current.currentTime=value/100*audioRef.current.duration}}/><Volume2 size={16} className="volume-icon"/><input className="volume-range" aria-label="Volume" type="range" min="0" max="1" step=".01" value={volume} onChange={e=>setVolume(Number(e.target.value))}/></aside>
-    {voiceModalOpen&&<div className="modal-backdrop voice-note-backdrop" role="presentation" onClick={closeVoiceModal}><div className="voice-note-modal" role="dialog" aria-modal="true" aria-label="Birthday voice note with live captions" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={closeVoiceModal} aria-label="Close voice note"><X/></button><span className="mini-overline">A VOICE NOTE, JUST FOR YOU</span><h2>My birthday wish<br/><em>in words & warmth.</em></h2><p className="caption-language">తెలుగు · English · word-by-word captions</p><div className="live-caption-stage" aria-live="polite" aria-atomic="true">{!birthdayWishUrl?<p>Add <code>birthday-wish.mp3</code> to <code>public/audio</code> to play the recording. The sample transcript in <code>src/App.jsx</code> can be replaced with the exact words; timed segments are supported there too.</p>:activeVoiceSegment?<><span className="caption-before">{activeVoiceWords.slice(0,activeWordIndex).join(' ')}</span><span className="caption-current">{activeWord.split('').slice(0,activeLetterCount).map((letter,index)=><i key={`${index}-${letter}`} style={{'--letter-index':index}}>{letter}</i>)}</span></>:<p>Press play and let the words arrive gently…</p>}</div><div className="voice-modal-controls"><button className="button button-primary" disabled={!birthdayWishUrl} onClick={toggleVoice}>{voicePlaying?<Pause size={16} fill="currentColor"/>:<Play size={16} fill="currentColor"/>}{voicePlaying?'Pause':'Play'}</button><button className="button button-soft" disabled={!birthdayWishUrl} onClick={replayVoice}><RefreshCw size={15}/> Replay</button></div><div className="voice-modal-progress"><span>{formatTime(voiceElapsed)}</span><input aria-label="Voice note playback progress" type="range" min="0" max="100" value={voiceProgress} disabled={!birthdayWishUrl} onChange={e=>{const value=Number(e.target.value);setVoiceProgress(value);if(wishAudioRef.current?.duration){wishAudioRef.current.currentTime=value/100*wishAudioRef.current.duration;setVoiceElapsed(wishAudioRef.current.currentTime)}}}/><span>{birthdayWishUrl?formatTime(voiceDuration):'--:--'}</span></div><p className="voice-modal-status" aria-live="polite">{voiceMessage|| (birthdayWishUrl?'Telugu and English captions follow the recording’s playback position.':'Voice note not added yet.')}</p></div></div>}
-    {quote&&<div className="modal-backdrop" role="presentation" onClick={()=>setQuote(null)}><div className="quote-modal" role="dialog" aria-modal="true" aria-label="A little encouragement" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setQuote(null)} aria-label="Close"><X/></button><div className="quote-flower">✿</div><span className="mini-overline">A LITTLE LOVE NOTE</span><p>“{quote}”</p><div className="quote-from">— with love, for you ♡</div><button className="button button-soft" onClick={newQuote}>One more, please <Sparkles size={15}/></button></div></div>}
-    {wishOpen&&<div className="modal-backdrop wish-backdrop" role="presentation" onClick={()=>setWishOpen(false)}><div className="quote-modal wish-modal" role="dialog" aria-modal="true" aria-label="Birthday wish" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setWishOpen(false)} aria-label="Close"><X/></button><div className="wish-confetti">🎉 ✦ 🦋</div><span className="mini-overline">THE WISH IS ALL YOURS</span><h2>Happy birthday,<br/><em>this day is yours.</em></h2><p>May the year ahead surprise you with gentleness, laughter, and people who make you feel safe to be fully yourself. Your wish can stay between you and the universe. ♡</p><button className="button button-primary" onClick={()=>setWishOpen(false)}>Keep the good feeling <Heart size={16}/></button></div></div>}
-    {hugOpen&&<div className="modal-backdrop hug-backdrop" role="presentation" onClick={()=>setHugOpen(false)}><div className="quote-modal hug-modal" role="dialog" aria-modal="true" aria-label="A warm panda hug" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setHugOpen(false)} aria-label="Close"><X/></button><div className="hug-scene"><span className="hug-sparkle hug-sparkle-one">✦</span><span className="hug-sparkle hug-sparkle-two">✿</span><PandaHug/><span className="hug-heart-float">♡</span></div><span className="mini-overline">A DOUBLE-SOFT PANDA HUG</span><h2>Two pandas.<br/><em>One very warm squeeze.</em></h2><p>Take your time, breathe out slowly, and let this be a tiny reminder: you don’t have to carry everything by yourself. I’m here whenever you need a friend — no fixing, just care.</p><button className="button button-primary" onClick={()=>setHugOpen(false)}>Hug received ♡</button></div></div>}
-    {photo!==null&&<div className="modal-backdrop photo-backdrop" role="presentation" onClick={closePhoto}><div className="lightbox" role="dialog" aria-modal="true" aria-label={photos[photo].label} onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={closePhoto} aria-label="Close"><X/></button><button className="photo-nav prev" aria-label="Previous photo" onClick={()=>setPhoto((photo+photos.length-1)%photos.length)}><ChevronLeft/></button><img src={photos[photo].src} alt={photos[photo].alt}/><button className="photo-nav next" aria-label="Next photo" onClick={()=>setPhoto((photo+1)%photos.length)}><ChevronRight/></button><div className="lightbox-caption"><b>{photos[photo].label}</b><span>{photos[photo].note}</span><small>{photo+1} / {photos.length}</small></div></div></div>}
-  </>;
+
+  // Background music (only the shared song). Starts after "Begin the Surprise",
+  // pauses while the voice note plays.
+  useEffect(() => {
+    const audio = new Audio(BACKGROUND_MUSIC);
+    audio.loop = true;
+    audio.volume = MUSIC_VOLUME;
+    audio.preload = 'none';
+    musicRef.current = audio;
+    return () => audio.pause();
+  }, []);
+
+  useEffect(() => {
+    const audio = musicRef.current;
+    if (!audio || !started) return;
+    if (musicOn && !ducked) audio.play().catch(() => {});
+    else audio.pause();
+  }, [musicOn, ducked, started]);
+
+  const begin = useCallback(() => {
+    setStarted(true);
+    setPage([QUIZ, 1]);
+    // Play inside the click handler so mobile browsers allow it.
+    musicRef.current?.play().catch(() => {});
+  }, []);
+
+  const unlock = useCallback(() => setUnlocked(true), []);
+
+  const restart = useCallback(() => setPage(([current]) => [0, current > 0 ? -1 : 1]), []);
+
+  // Keyboard: ← / → move between screens (the gallery lightbox captures its own keys).
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.defaultPrevented || document.body.dataset.lightbox === 'open') return;
+      if (event.target instanceof HTMLElement && /INPUT|TEXTAREA/.test(event.target.tagName)) return;
+      if (event.key === 'ArrowRight' && index < maxReachable && index > 0) goTo(index + 1);
+      if (event.key === 'ArrowLeft' && index > 0) goTo(index - 1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [goTo, index, maxReachable]);
+
+  const Screen = SCREENS[index];
+  const showChrome = started && index > 0;
+  const nextBlocked = index >= maxReachable;
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <ParticleBackdrop />
+      <div className="vignette" />
+      <div className="film-grain" aria-hidden="true" />
+
+      <main className="relative z-10 h-dvh w-full overflow-hidden">
+        <AnimatePresence initial={false} custom={direction} mode="wait">
+          <motion.section
+            key={screens[index].id}
+            custom={direction}
+            variants={variants}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-0"
+            aria-label={screens[index].label}
+          >
+            <Screen
+              onBegin={begin}
+              onUnlock={unlock}
+              unlocked={unlocked}
+              onNext={() => goTo(index + 1)}
+              onJump={goTo}
+              onRestart={restart}
+              onDuckMusic={setDucked}
+            />
+          </motion.section>
+        </AnimatePresence>
+      </main>
+
+      {/* Audio toggle */}
+      <AnimatePresence>
+        {started && (
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            whileTap={{ scale: 0.88 }}
+            onClick={() => setMusicOn((on) => !on)}
+            aria-label={musicOn ? 'Mute background music' : 'Play background music'}
+            aria-pressed={musicOn}
+            className="glass fixed top-[max(1rem,env(safe-area-inset-top))] right-4 z-50 grid h-11 w-11 place-items-center rounded-full text-rose"
+          >
+            {musicOn && !ducked ? <Volume2 size={18} /> : <VolumeX size={18} />}
+            {musicOn && !ducked && (
+              <span className="absolute inset-0 rounded-full border border-rose/40" style={{ animation: 'pulse-glow 2.4s ease-in-out infinite' }} />
+            )}
+          </motion.button>
+        )}
+      </AnimatePresence>
+
+      {/* Bottom navigation */}
+      <AnimatePresence>
+        {showChrome && (
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 30 }}
+            transition={{ delay: 0.4, duration: 0.6 }}
+            className="pointer-events-none fixed inset-x-0 bottom-[max(0.9rem,env(safe-area-inset-bottom))] z-40 flex items-center justify-center gap-2 px-3"
+          >
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.9 }}
+              onClick={() => goTo(index - 1)}
+              className="glass pointer-events-auto grid h-10 w-10 place-items-center rounded-full text-ivory/80 hover:text-white"
+              aria-label="Previous screen"
+            >
+              <ChevronLeft size={18} />
+            </motion.button>
+            <ProgressStepper screens={screens} current={index} maxReachable={maxReachable} onJump={goTo} />
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.9 }}
+              onClick={() => goTo(index + 1)}
+              disabled={nextBlocked}
+              className="glass pointer-events-auto grid h-10 w-10 place-items-center rounded-full text-ivory/80 hover:text-white disabled:opacity-30"
+              aria-label={index === QUIZ && !unlocked ? 'Next (unlock the vault first)' : 'Next screen'}
+            >
+              <ChevronRight size={18} />
+            </motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </MotionConfig>
+  );
 }
-
-
-
